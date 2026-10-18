@@ -71,7 +71,7 @@ export function WeeklyPlayersAdminConsole({ longCardProfiles }: { longCardProfil
     event.preventDefault(); if (!editor) return;
     setSaving(true); setNotice("");
     try {
-      const response = await fetch(`/api/admin/weekly-long-card-profiles/${editor.profile.sourceRowNumber}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(editor.form) });
+      const response = await fetch(`/api/admin/weekly-long-card-profiles/${editor.profile.sourceRowNumber}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...editor.form, version: editor.profile.version }) });
       const payload = await response.json(); if (!response.ok) throw new Error(payload.message || "保存失败");
       setProfiles((current) => current.map((profile) => profile.sourceRowNumber === payload.profile.sourceRowNumber ? payload.profile : profile));
       setEditor(null); setNotice("长期卡学员资料已保存。");

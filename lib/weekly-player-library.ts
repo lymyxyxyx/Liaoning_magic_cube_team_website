@@ -69,6 +69,8 @@ type WeeklyPlayerLibraryRow = {
   deactivation_reason: string;
   personal_bests: WeeklyPersonalBests | null;
   personal_bests_average: WeeklyPersonalBests | null;
+  personal_bests_base?: WeeklyPersonalBests | null;
+  personal_bests_average_base?: WeeklyPersonalBests | null;
   updated_at: string;
 };
 
@@ -305,7 +307,8 @@ export async function updateWeeklyPlayerLibraryEntry(input: {
   const current = await client.query<WeeklyPlayerLibraryRow>(
     `SELECT id, name, wca_id, wca_id_confirmed, gender, birth_date, age_group_override, age_group_is_fuzzy,
             province, city, source, notes, status, deactivated_at, deactivation_reason,
-            personal_bests, personal_bests_average, weekly_number, updated_at::text AS identity_version, updated_at
+            personal_bests, personal_bests_average, personal_bests_base, personal_bests_average_base,
+            weekly_number, updated_at::text AS identity_version, updated_at
      FROM weekly_player_library
      WHERE (($1 <> '' AND id = $1) OR ($1 = '' AND name = $2))
        AND ${weeklyV2PlayerSourceSql()}
@@ -402,9 +405,21 @@ export async function updateWeeklyPlayerLibraryEntry(input: {
   const updated = await client.query<WeeklyPlayerLibraryRow>(
     `SELECT id, name, wca_id, wca_id_confirmed, gender, birth_date, age_group_override, age_group_is_fuzzy,
             province, city, source, notes, status, deactivated_at, deactivation_reason,
-            personal_bests, personal_bests_average, weekly_number, updated_at::text AS identity_version, updated_at
+            personal_bests, personal_bests_average, personal_bests_base, personal_bests_average_base,
+            weekly_number, updated_at::text AS identity_version, updated_at
        FROM weekly_player_library WHERE id=$1`,
     [row.id]
+  );
+  const action = row.status !== status ? (status === "inactive" ? "deactivated" : "restored") : changedEvents.length ? "personal_best_updated" : "updated";
+  const auditRecord = (value: WeeklyPlayerLibraryRow) => ({
+    ...mapLibraryRow(value),
+    personalBestsBase: value.personal_bests_base || {},
+    personalBestAveragesBase: value.personal_bests_average_base || {}
+  });
+  await client.query(
+    `INSERT INTO weekly_player_profile_revisions (player_id, action, reason, before_record, after_record)
+     VALUES ($1,$2,$3,$4::jsonb,$5::jsonb)`,
+    [row.id, action, action === "deactivated" ? deactivationReason : "", JSON.stringify(auditRecord(row)), JSON.stringify(auditRecord(updated.rows[0]))]
   );
   await client.query("COMMIT");
   return mapLibraryRow(updated.rows[0]);

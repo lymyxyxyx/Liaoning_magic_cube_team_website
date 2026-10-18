@@ -23,6 +23,7 @@ export type WeeklyPlayerAdminListItem = WeeklyPlayerLibraryEntry & {
 
 export type WeeklyLongCardProfile = {
   sourceRowNumber: number;
+  version?: string;
   submittedAt: string;
   name: string;
   gender: string;
@@ -208,14 +209,15 @@ export async function listWeeklyPlayersForAdmin(input: {
 export async function listWeeklyLongCardProfilesForAdmin(): Promise<WeeklyLongCardProfile[]> {
   const pool = getPostgresPool();
   const { rows } = await pool.query<{
-    source_row_number: number; submitted_at: string; student_name: string; gender: string; birth_date: string;
+    source_row_number: number; version: string; submitted_at: string; student_name: string; gender: string; birth_date: string;
     phone: string; contact_relationship: string; channel: string; source_notes: string; wca_id: string; matched_player_id: string | null;
-  }>(`SELECT source_row_number, submitted_at, student_name, gender, birth_date, phone,
+  }>(`SELECT source_row_number, updated_at::text AS version, submitted_at, student_name, gender, birth_date, phone,
              contact_relationship, channel, source_notes, wca_id, matched_player_id
         FROM weekly_long_card_profiles
        ORDER BY source_row_number`);
   return rows.map((row) => ({
     sourceRowNumber: row.source_row_number,
+    version: row.version,
     submittedAt: row.submitted_at || "",
     name: row.student_name,
     gender: row.gender || "",
@@ -258,21 +260,21 @@ export async function createWeeklyLongCardProfile(input: Partial<WeeklyLongCardP
       [playerId, name, normalizeGender(input.gender), normalizeDate(birthDate), wcaId, false, input.notes?.trim() || ""]
     );
     const { rows } = await client.query<{
-      source_row_number: number; submitted_at: string; student_name: string; gender: string; birth_date: string;
+      source_row_number: number; version: string; submitted_at: string; student_name: string; gender: string; birth_date: string;
       phone: string; contact_relationship: string; channel: string; source_notes: string; wca_id: string; matched_player_id: string | null;
     }>(
       `INSERT INTO weekly_long_card_profiles
          (source_row_number, source_file, submitted_at, student_name, gender, birth_date, phone,
           contact_relationship, channel, source_notes, wca_id, matched_player_id, updated_at)
        VALUES ($1,'管理员新建',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now())
-       RETURNING source_row_number, submitted_at, student_name, gender, birth_date, phone,
+       RETURNING source_row_number, updated_at::text AS version, submitted_at, student_name, gender, birth_date, phone,
                  contact_relationship, channel, source_notes, wca_id, matched_player_id`,
       [sourceRowNumber, submittedAt, name, normalizeGender(input.gender), birthDate, input.phone?.trim() || "", input.contactRelationship?.trim() || "", input.channel?.trim() || "", input.notes?.trim() || "", wcaId, playerId]
     );
     if (ownsTransaction) await client.query("COMMIT");
     const row = rows[0];
     return {
-      sourceRowNumber: row.source_row_number, submittedAt: row.submitted_at || "", name: row.student_name,
+      sourceRowNumber: row.source_row_number, version: row.version, submittedAt: row.submitted_at || "", name: row.student_name,
       gender: row.gender || "", birthDate: row.birth_date || "", phone: row.phone || "",
       contactRelationship: row.contact_relationship || "", channel: row.channel || "",
       notes: row.source_notes || "", wcaId: row.wca_id || "", matchedPlayerId: row.matched_player_id
@@ -288,23 +290,27 @@ export async function createWeeklyLongCardProfile(input: Partial<WeeklyLongCardP
 export async function updateWeeklyLongCardProfile(sourceRowNumber: number, input: Partial<WeeklyLongCardProfile>) {
   if (!Number.isInteger(sourceRowNumber) || sourceRowNumber < 1) throw new Error("长期卡资料不存在");
   const pool = getPostgresPool();
-  const current = await pool.query<{
-    source_row_number: number; submitted_at: string; student_name: string; gender: string; birth_date: string;
+  const client = await pool.connect();
+  try {
+  await client.query("BEGIN");
+  const current = await client.query<{
+    source_row_number: number; version: string; submitted_at: string; student_name: string; gender: string; birth_date: string;
     phone: string; contact_relationship: string; channel: string; source_notes: string; wca_id: string; matched_player_id: string | null;
-  }>(`SELECT source_row_number, submitted_at, student_name, gender, birth_date, phone,
+  }>(`SELECT source_row_number, updated_at::text AS version, submitted_at, student_name, gender, birth_date, phone,
              contact_relationship, channel, source_notes, wca_id, matched_player_id
         FROM weekly_long_card_profiles
-       WHERE source_row_number = $1`, [sourceRowNumber]);
+       WHERE source_row_number = $1 FOR UPDATE`, [sourceRowNumber]);
   const profile = current.rows[0];
   if (!profile) throw new Error("长期卡资料不存在");
+  if (!input.version || input.version !== profile.version) throw new WeeklyLongCardConflictError();
   const submittedAt = input.submittedAt === undefined ? profile.submitted_at : normalizeOptionalDate(input.submittedAt, "提交日期");
   const birthDate = input.birthDate === undefined ? profile.birth_date : normalizeOptionalDate(input.birthDate, "出生日期");
-  const { rows } = await pool.query<typeof profile>(
+  const { rows } = await client.query<typeof profile>(
     `UPDATE weekly_long_card_profiles
         SET submitted_at = $2, student_name = $3, gender = $4, birth_date = $5, phone = $6,
-            contact_relationship = $7, channel = $8, source_notes = $9, wca_id = $10, updated_at = now()
+            contact_relationship = $7, channel = $8, source_notes = $9, wca_id = $10, updated_at = clock_timestamp()
       WHERE source_row_number = $1
-      RETURNING source_row_number, submitted_at, student_name, gender, birth_date, phone,
+      RETURNING source_row_number, updated_at::text AS version, submitted_at, student_name, gender, birth_date, phone,
                 contact_relationship, channel, source_notes, wca_id, matched_player_id`,
     [
       sourceRowNumber,
@@ -320,12 +326,26 @@ export async function updateWeeklyLongCardProfile(sourceRowNumber: number, input
     ]
   );
   const row = rows[0];
+  await client.query("COMMIT");
   return {
-    sourceRowNumber: row.source_row_number, submittedAt: row.submitted_at || "", name: row.student_name,
+    sourceRowNumber: row.source_row_number, version: row.version, submittedAt: row.submitted_at || "", name: row.student_name,
     gender: row.gender || "", birthDate: row.birth_date || "", phone: row.phone || "",
     contactRelationship: row.contact_relationship || "", channel: row.channel || "",
     notes: row.source_notes || "", wcaId: row.wca_id || "", matchedPlayerId: row.matched_player_id
   } satisfies WeeklyLongCardProfile;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export class WeeklyLongCardConflictError extends Error {
+  constructor() {
+    super("这条长期卡资料已被其他管理员更新，请刷新页面后重试。你的修改尚未保存。");
+    this.name = "WeeklyLongCardConflictError";
+  }
 }
 
 export async function createWeeklyPlayerProfile(input: Partial<WeeklyPlayerLibraryEntry> & { confirmSameName?: boolean }) {
@@ -356,48 +376,6 @@ export async function createWeeklyPlayerProfile(input: Partial<WeeklyPlayerLibra
     ]
   );
   return { player: mapAdminPlayer(rows[0]), sameNameCandidates: sameName.rows };
-}
-
-export async function updateWeeklyPlayerProfile(id: string, input: Partial<WeeklyPlayerLibraryEntry>) {
-  const pool = getPostgresPool();
-  const current = await pool.query<PlayerRow>(
-    `SELECT id, name, gender, birth_date, wca_id, province, city, notes, status,
-            deactivated_at, deactivation_reason, source, created_at, updated_at
-       FROM weekly_player_library WHERE id = $1 AND ${weeklyV2PlayerSourceSql()}`,
-    [id]
-  );
-  const player = current.rows[0];
-  if (!player) throw new Error("选手不存在");
-  const nextWcaId = input.wcaId === undefined ? player.wca_id : input.wcaId.trim().toUpperCase();
-  if (nextWcaId !== player.wca_id) throw new Error("请在周赛编号 / WCA ID 入口修改选手绑定");
-  await assertWcaIdAvailable(pool, nextWcaId, player.id);
-  const nextStatus = input.status === "inactive" ? "inactive" : input.status === "active" ? "active" : player.status;
-  const nextDeactivatedAt = nextStatus === "inactive" ? input.deactivatedAt ?? player.deactivated_at ?? new Date().toISOString() : null;
-  const nextDeactivationReason = nextStatus === "inactive" ? input.deactivationReason?.trim() ?? player.deactivation_reason : "";
-  if (nextStatus === "inactive" && !nextDeactivationReason) throw new Error("停用选手时请填写停用原因");
-  const { rows } = await pool.query<PlayerRow>(
-    `UPDATE weekly_player_library
-        SET name = $2, gender = $3, birth_date = $4, wca_id = $5, province = $6, city = $7,
-            notes = $8, status = $9, deactivated_at = $10, deactivation_reason = $11, updated_at = now()
-      WHERE id = $1 AND wca_id = $5 AND ${weeklyV2PlayerSourceSql()}
-      RETURNING id, name, gender, birth_date, wca_id, province, city, notes, status,
-                deactivated_at, deactivation_reason, source, created_at, updated_at`,
-    [
-      player.id,
-      input.name?.trim() || player.name,
-      input.gender === undefined ? player.gender : normalizeGender(input.gender),
-      input.birthDate === undefined ? player.birth_date : normalizeDate(input.birthDate),
-      nextWcaId,
-      input.province === undefined ? player.province : input.province.trim(),
-      input.city === undefined ? player.city : input.city.trim(),
-      input.notes === undefined ? player.notes : input.notes.trim(),
-      nextStatus,
-      nextDeactivatedAt,
-      nextDeactivationReason
-    ]
-  );
-  if (!rows[0]) throw new Error("选手绑定已被修改，请刷新资料后重试");
-  return mapAdminPlayer(rows[0]);
 }
 
 export async function createPlayerImportPreview(input: { filename: string; buffer: Buffer; actor: string }) {
