@@ -25,7 +25,7 @@ const tourStops = [
   { name: "第五站", date: "7月25日-26日", city: "陕西富平", type: "分站赛" },
   { name: "第六站", date: "9月12日-13日", city: "福建莆田", type: "分站赛" },
   { name: "第七站", date: "10月31日-11月1日", city: "湖北随州", type: "分站赛" },
-  { name: "总决赛", date: "11月27日-29日", city: "北京", type: "总决赛" }
+  { name: "总决赛", date: "12月5日-6日", city: "北京", type: "总决赛", status: "已完成", resultHref: "/national-events/finals" }
 ];
 
 const individualGroups = [
@@ -68,9 +68,10 @@ export default function NationalEventsPage() {
         label="国赛专题"
         title="2026年中国魔方运动巡回赛暨段级位积分赛"
         actions={
-          <Link className="button" href="https://www.mindsports.org.cn" target="_blank">
-            中国智力运动网
-          </Link>
+          <>
+            <Link className="button primary" href="/national-events/finals">总决赛成绩与赛程</Link>
+            <Link className="button" href="https://www.mindsports.org.cn" target="_blank">中国智力运动网</Link>
+          </>
         }
       >
         2026年巡回赛暨段级位积分赛由7场分站赛与1场总决赛组成，本站先整理竞赛总规程摘要、最新赛历、项目组别、参赛办法与奖励规则，后续可继续补充各站通知和辽宁选手参赛记录。
