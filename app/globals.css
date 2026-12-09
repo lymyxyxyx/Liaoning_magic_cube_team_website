@@ -471,6 +471,19 @@ main {
   max-width: 360px;
 }
 
+.hero-actions .home-finals-button {
+  grid-column: 1 / -1;
+  border-color: rgba(255, 213, 125, 0.55);
+  background: rgba(255, 213, 125, 0.14);
+  color: #ffebbc;
+}
+
+.hero-actions .home-finals-button:hover {
+  border-color: #ffd57d;
+  background: rgba(255, 213, 125, 0.23);
+  color: #fff6df;
+}
+
 .hero-actions .home-person-button {
   border-color: rgba(200, 180, 255, 0.5);
   background: rgba(200, 180, 255, 0.14);

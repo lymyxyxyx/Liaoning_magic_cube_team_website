@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { LiaoningAdminMap } from "@/components/liaoning-admin-map";
 import { NewsCard } from "@/components/news-card";
 import { getHomeStats } from "@/lib/home-stats";
@@ -27,6 +28,10 @@ export default async function HomePage() {
             <h1>辽宁魔方信息库</h1>
             <p>排名、纪录、赛事与选手档案，一站查询。</p>
             <div className="hero-actions home-hero-actions">
+              <Link className="button home-finals-button" href="/national-events/finals">
+                <Trophy size={17} aria-hidden="true" />
+                国赛总决赛成绩与赛程
+              </Link>
               <Link className="button primary" href="/liaoning-rankings">
                 辽宁排名
               </Link>
