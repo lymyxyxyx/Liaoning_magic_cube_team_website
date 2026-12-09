@@ -73,6 +73,7 @@ const liaoningRelayPhotos: {
   match?: string;
   time: string;
   caption?: string;
+  hideCaption?: boolean;
 }[] = [
   {
     group: "男子",
@@ -95,7 +96,8 @@ const liaoningRelayPhotos: {
     members: "王一鸣、董一泽、杜百宸、王皓泽、张梓瑞。替补：刘一鸣、郭铠希",
     round: "决赛",
     match: "A 组",
-    time: "48.133"
+    time: "48.133",
+    caption: "从左到右：王一鸣（镜面）、董一择（三阶）、王皓泽（二阶）、杜百宸（金字塔）、张梓瑞（枫叶）"
   },
   {
     group: "女子",
@@ -106,7 +108,8 @@ const liaoningRelayPhotos: {
     members: "李子贞、夏紫晨、韩沐遥、郭家瑶、刘佳雯",
     round: "决赛",
     match: "G 组",
-    time: "42.466"
+    time: "42.466",
+    caption: "从左到右：夏紫晨（镜面）、韩沐遥（三阶）、郭家瑶（二阶）、李子贞（金字塔）、刘佳雯（枫叶）"
   },
   {
     group: "女子",
@@ -116,7 +119,8 @@ const liaoningRelayPhotos: {
     height: 3589,
     members: "高云淼、孙琰茹、韩雨轩、华夏、付荷语。替补：夏紫晨、孙梦妍",
     round: "预赛",
-    time: "41.995"
+    time: "41.995",
+    caption: "从左到右：韩雨轩（镜面）、付荷语（三阶）、高云淼（二阶）、孙琰茹（金字塔）、华夏（枫叶）。"
   },
   {
     group: "混合",
@@ -126,7 +130,30 @@ const liaoningRelayPhotos: {
     height: 3669,
     members: "高云淼、李昭昆、李子贞、夏紫晨、韩雨轩",
     round: "预赛",
-    time: "36.497"
+    time: "36.497",
+    caption: "从左到右：夏紫晨（镜面）、李昭昆（三阶）、高云淼（二阶）、李子贞（金字塔）、韩雨轩（枫叶）。"
+  },
+  {
+    group: "混合",
+    id: "liaoning-mixed-guo-team-prelim-photo",
+    src: "/national-finals/photos/liaoning-mixed-guo-team-prelim.png",
+    width: 1620,
+    height: 1080,
+    members: "郭铠希、董一泽、刘彦博、刘佳雯、蒋茗朗",
+    round: "预赛",
+    time: "43.371",
+    caption: "从左到右：蒋茗朗（镜面）、董一泽（三阶）、刘彦博（二阶）、郭铠希（金字塔）、刘佳雯（枫叶）。"
+  },
+  {
+    group: "混合",
+    id: "liaoning-mixed-wang-team-prelim-photo",
+    src: "/national-finals/photos/liaoning-mixed-wang-team-prelim.png",
+    width: 1620,
+    height: 1080,
+    members: "王一鸣、孙琰茹、韩沐遥、华夏、李靖豪。替补：张梓瑞、韩雨轩",
+    round: "预赛",
+    time: "52.588",
+    caption: "从左到右：王一鸣（镜面）、韩沐遥（三阶）、华夏（二阶）、孙琰茹（金字塔）、李靖豪（枫叶）。"
   },
   {
     group: "混合",
@@ -138,7 +165,7 @@ const liaoningRelayPhotos: {
     round: "决赛",
     match: "E 组",
     time: "41.640",
-    caption: "照片左侧五位队员：郭铠希、董一泽、刘彦博、刘佳雯、蒋茗朗"
+    hideCaption: true
   }
 ];
 const categories: { id: Kind; title: string; defaultReport: string }[] = [
@@ -228,16 +255,16 @@ function ResultTable({ report, gender }: { report: Report; gender: Gender | "" }
                 <strong>{row.name || "—"}</strong>
                 {row.gender && <span className={`${styles.mobileOnly} ${styles.mobileGender}`}>{row.gender}</span>}
                 {row.members && <small>{row.members}</small>}
-                {row.name === liaoningTeam && relayPhotos.filter(photo => row.members === photo.members).map(photo => (
+                {row.name === liaoningTeam && relayPhotos.filter(photo => row.members === photo.members && photo.id !== "liaoning-mixed-guo-team-final-photo").map(photo => (
                   <a className={styles.photoJump} key={photo.id} href={`#${photo.id}`}>
-                    {photo.round === "决赛" ? "现场照片" : "看预赛现场照片"}
+                    团队照片
                   </a>
                 ))}
                 {row.team && <small className={styles.mobileOnly}>{row.team}</small>}
                 {hasAttempts && (
                   <div className={`${styles.mobileOnly} ${styles.mobileAttempts}`} aria-label="三次还原成绩">
-                    {["第一次", "第二次", "第三次"].map((label, attempt) => (
-                      <span key={label}>{label} <b className={styles.number}>{formatScore(row.attempts?.[attempt])}</b></span>
+                    {[0, 1, 2].map(attempt => (
+                      <span className={styles.number} key={attempt}>{formatScore(row.attempts?.[attempt])}</span>
                     ))}
                   </div>
                 )}
@@ -468,10 +495,10 @@ export function FinalsClient() {
                               sizes="(max-width: 760px) 94vw, 760px"
                               alt={`辽宁魔方代表队${item.group}接力${relayPhoto.round}现场照片`} />
                           </a>
-                          <figcaption>
+                          {!relayPhoto.hideCaption && <figcaption>
                             <strong>辽宁魔方代表队 · {item.group}接力{relayPhoto.round}{relayPhoto.match && ` ${relayPhoto.match}`} · {relayPhoto.time} 秒</strong>
                             <span>{relayPhoto.caption ?? `队员：${relayPhoto.members}`}</span>
-                          </figcaption>
+                          </figcaption>}
                         </figure>
                       ))}
                     </section>

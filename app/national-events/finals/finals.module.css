@@ -280,11 +280,12 @@
   .table .attempt, .table .teamColumn, .table .genderColumn { display: none; }
   .table .mobileOnly { display: block !important; }
   .table .mobileGender { display: inline !important; margin-left: 6px; color: var(--text-body); font-size: .8rem; }
-  .table .mobileAttempts { display: flex !important; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: .78rem; color: var(--text-body); }
-  .mobileAttempts b { color: var(--ink); font-weight: 600; }
+  .table .mobileAttempts { display: flex !important; gap: 8px; margin-top: 4px; font-size: .78rem; color: var(--ink); font-weight: 600; }
 }
 
 @media (max-width: 420px) {
+  .overallTable { font-size: .8rem; }
+  .table .mobileAttempts { gap: 4px; font-size: .72rem; }
   .overallTable th, .overallTable td { padding-inline: 5px; }
   .overallTable th:first-child, .overallTable td:first-child { width: auto; padding-left: 8px; }
   .overallTable th:last-child, .overallTable td:last-child { padding-right: 8px; }
