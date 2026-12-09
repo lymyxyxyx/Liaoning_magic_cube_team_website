@@ -248,7 +248,6 @@
   border-top: 1px solid var(--line);
 }
 
-.table summary { cursor: pointer; }
 .bracket h3 { margin: 0 0 10px; }
 .bracketPdf {
   display: block;
@@ -281,8 +280,8 @@
   .table .attempt, .table .teamColumn, .table .genderColumn { display: none; }
   .table .mobileOnly { display: block !important; }
   .table .mobileGender { display: inline !important; margin-left: 6px; color: var(--text-body); font-size: .8rem; }
-  .table details { font-size: .82rem; margin-top: 4px; }
-  .table details .number { white-space: normal; }
+  .table .mobileAttempts { display: flex !important; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: .78rem; color: var(--text-body); }
+  .mobileAttempts b { color: var(--ink); font-weight: 600; }
 }
 
 @media (max-width: 420px) {

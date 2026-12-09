@@ -234,11 +234,12 @@ function ResultTable({ report, gender }: { report: Report; gender: Gender | "" }
                   </a>
                 ))}
                 {row.team && <small className={styles.mobileOnly}>{row.team}</small>}
-                {row.attempts && (
-                  <details className={styles.mobileOnly}>
-                    <summary>三次还原</summary>
-                    <span className={styles.number}>{row.attempts.map(formatScore).join(" ／ ")}</span>
-                  </details>
+                {hasAttempts && (
+                  <div className={`${styles.mobileOnly} ${styles.mobileAttempts}`} aria-label="三次还原成绩">
+                    {["第一次", "第二次", "第三次"].map((label, attempt) => (
+                      <span key={label}>{label} <b className={styles.number}>{formatScore(row.attempts?.[attempt])}</b></span>
+                    ))}
+                  </div>
                 )}
               </td>
               {hasGender && <td className={styles.genderColumn}>{row.gender || "—"}</td>}
