@@ -31,6 +31,26 @@ for (const report of reports.filter((item) => item.kind === "team")) {
     }
   }
 }
+// 补充原始决赛对阵图中的辽宁队每轮用时；名次仍以成绩公告为准。
+const relayRounds = [
+  { group: "男子", seed: "1", rounds: [["A组", "0:34.284"], ["E组", "0:39.924"]] },
+  { group: "男子", seed: "8", rounds: [["A组", "0:48.133"]] },
+  { group: "混合", seed: "1", rounds: [["A组", "0:37.372"], ["E组", "0:37.785"], ["G组", "0:37.281"]] },
+  { group: "混合", seed: "4", rounds: [["B组", "0:40.878"], ["E组", "0:41.640"]] },
+  { group: "女子", seed: "1", rounds: [["E组", "0:37.267"], ["G组", "0:42.466"]] },
+  { group: "女子", seed: "2", rounds: [["F组", "0:43.225"]] }
+];
+for (const team of relayRounds) {
+  const prelim = reports.find((report) => report.kind === "team" && report.stage === "预赛" && report.group === team.group);
+  const row = prelim?.rows.find((entry) => entry.name === "辽宁魔方代表队" && entry.rank === team.seed);
+  const [starters = "", substitutes = ""] = (row?.members || "").split(/替补[：:]/);
+  for (const [names, substitute] of [[starters, false], [substitutes, true]] as const) {
+    for (const name of names.split(/[、，,。\s]+/).filter(Boolean)) {
+      const player = playerMap.get(JSON.stringify([name, "辽宁魔方代表队"]));
+      for (const [round, score] of team.rounds) player?.results.push({ event: `团体${team.group}`, group: team.group, stage: `决赛${round}`, rank: null, score, substitute, teamResult: true });
+    }
+  }
+}
 const players = Array.from(playerMap.values()).sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
 
 export function FinalsParticipants() {
@@ -55,7 +75,7 @@ export function FinalsParticipants() {
       })}</div>{shownPlayers.length === 0 && <p>没有找到符合条件的选手。</p>}</> : view === "results" ? <><p className={styles.participantCount}>共 {shownPlayers.length} 位选手，显示已录入的全部成绩（含第八名以后及弃权）；前三名及团体决赛成绩已标亮。</p><div className={styles.participantList}>{shownPlayers.map((p) => {
         const groups = Array.from(new Set(p.results.filter((r) => !r.teamResult && r.group && r.group !== "公开").map((r) => r.group)));
         return <article className={styles.playerDetails} key={`${p.name}-${p.team}`}><div className={styles.playerHeading}><strong>{p.name}</strong><span>{groups.length ? groups.map((group) => `${group}组`).join(" / ") : "组别见成绩"}</span><span>{p.team}</span></div><ul>{p.results.map((result, i) => {
-          const teamFinal = result.teamResult && result.stage === "决赛";
+          const teamFinal = result.teamResult && result.stage.startsWith("决赛");
           const topThree = !result.teamResult && result.rank && /^[1-3]$/.test(result.rank);
           return <li className={teamFinal || topThree ? styles.resultHighlight : undefined} key={`${result.event}-${result.group}-${result.stage}-${i}`}><strong>{result.event}{result.group ? ` · ${result.group}组` : ""} · {result.stage}</strong><span>{result.teamResult ? "团体成绩" : ""}{result.substitute ? "（替补）" : ""}{result.rank ? ` 第 ${result.rank} 名` : ""}{result.score ? ` · ${result.score}` : ""}{!result.rank && !result.score ? "成绩未注明" : ""}{teamFinal ? <em className={styles.resultBadge}>团体决赛</em> : topThree ? <em className={styles.resultBadge}>前三名</em> : null}</span></li>;
         })}</ul></article>;
