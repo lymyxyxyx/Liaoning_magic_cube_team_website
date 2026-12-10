@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type EditableCommercialTeam } from "@/lib/commercial-team-store";
 import { type Person } from "@/lib/data";
 
@@ -189,18 +189,20 @@ export function CommercialTeamsClient({ initialTeams, teamOptions, wcaNameEntrie
           <form action="/api/commercial-admin-logout" method="post"><button className="button" type="submit">退出管理</button></form>
         </div>
       ) : (
-        <div className="weekly-admin-lock-panel" style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <strong>管理员入口</strong>
+        <details className="commercial-admin-access">
+          <summary>管理员入口</summary>
+          <div className="commercial-admin-login">
           <input type="password" placeholder="管理员密码" value={adminPassword} onChange={(e) => { setAdminPassword(e.target.value); setAdminLoginStatus(""); }} onKeyDown={(e) => { if (e.key === "Enter") adminLogin(); }} style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid var(--line)" }} />
           <button className="button" type="button" onClick={adminLogin} disabled={adminLoggingIn || !adminPassword.trim()}>{adminLoggingIn ? "登录中..." : "登录"}</button>
           {adminLoginStatus ? <span style={{ color: "var(--red)" }}>{adminLoginStatus}</span> : null}
-        </div>
+          </div>
+        </details>
       )}
 
       <div className="commercial-submission-panel">
         <div>
           <strong>成员简介补充</strong>
-          <span>选手、家长或老师可以提交简介，审核通过后再展示。</span>
+          <span>提交成员信息，管理员审核后更新。</span>
         </div>
         <button className="button primary" type="button" onClick={() => { setDialogStatus(""); setSubmissionSucceeded(false); setIsFormOpen(true); }}>
           提交成员简介
@@ -282,6 +284,47 @@ export function CommercialTeamsClient({ initialTeams, teamOptions, wcaNameEntrie
   );
 }
 
+const announcements: Record<string, { image: string; date?: string; label?: string }> = {
+    "2018WUMI02": { image: "/visuals/commercial-teams/wu-mingxuan-qiyi-announcement.jpeg", date: "2026-01-02", label: "2026年1月2日" },
+    "2023SUNY03": { image: "/visuals/commercial-teams/sun-yanru-qiyi-announcement.jpeg", date: "2025-10-08", label: "2025年10月8日" },
+    "ct-li-jing-hao-hld": { image: "/visuals/commercial-teams/li-jinghao-moyu-announcement.png", date: "2026-07-02", label: "2026年7月2日" },
+    "2025WANG68": { image: "/visuals/commercial-teams/wang-shu-moyu-announcement.png", date: "2026-07-02", label: "2026年7月2日" },
+    "ct-han-yu-xuan-hld": { image: "/visuals/commercial-teams/han-yuxuan-moyu-announcement.png", date: "2026-07-02", label: "2026年7月2日" },
+    "2024JIAN08": { image: "/visuals/commercial-teams/jiang-minglang-moyu-announcement.png", date: "2026-07-02", label: "2026年7月2日" },
+    "2024LIYI07": { image: "/visuals/commercial-teams/li-yitingyang-moyu-announcement.png", date: "2025-04-23", label: "2025年4月23日" },
+    "2024LIZI01": { image: "/visuals/commercial-teams/li-zizhen-moyu-announcement.png", date: "2026-04-10", label: "2026年4月10日" },
+    "2025XUYA01": { image: "/visuals/commercial-teams/xu-yaqian-gan-announcement.png", date: "2026-08-28", label: "2026年8月28日" },
+    "2019HUAH03": { image: "/visuals/commercial-teams/huang-huining-gan-announcement.png", date: "2023-05-02", label: "2023年5月2日" },
+    "2023GUOK01": { image: "/visuals/commercial-teams/guo-kaixi-gan-announcement.jpeg", date: "2024-06-05", label: "2024年6月5日" },
+    "2023DONG20": { image: "/visuals/commercial-teams/dong-yize-gan-announcement.png", date: "2025-08-01", label: "2025年8月1日" },
+    "2019FUHE01": { image: "/visuals/commercial-teams/fu-heyu-gan-announcement.png", date: "2024-04-02", label: "2024年4月2日" },
+    "2017HANY01": { image: "/visuals/commercial-teams/han-yezhen-gan-announcement.jpeg", date: "2020-12-02", label: "2020年12月2日" },
+    "2024LIZH03": { image: "/visuals/commercial-teams/li-zhaokun-gan-announcement.png", date: "2024-04-02", label: "2024年4月2日" },
+    "2019GAOY03": { image: "/visuals/commercial-teams/gao-yunmiao-speed-ace-announcement.png", date: "2025-11-12", label: "2025年11月12日" },
+    "2025GAOY04": { image: "/visuals/commercial-teams/gao-yuchen-speed-ace-announcement.png", date: "2026-05-04", label: "2026年5月4日" },
+    "2024ZHEN13": { image: "/visuals/commercial-teams/zheng-mingzhu-speed-ace-announcement.png", date: "2024-03-04", label: "2024年3月4日" },
+    "2023ZHAN76": { image: "/visuals/commercial-teams/zhang-handi-speed-ace-announcement.png", date: "2024-03-04", label: "2024年3月4日" },
+    "2024HANM01": { image: "/visuals/commercial-teams/han-muyao-speed-ace-announcement.png", date: "2025-12-19", label: "2025年12月19日" },
+    "2023XIAZ01": { image: "/visuals/commercial-teams/xia-zichen-speed-ace.png", date: "2025-11-12", label: "2025年11月12日" },
+    "2025LIYO01": { image: "/visuals/commercial-teams/li-youxuan-speed-ace.png", date: "2025-11-12", label: "2025年11月12日" },
+    "ct-huang-zi-mo": { image: "/visuals/commercial-teams/huang-zimo-speed-ace-announcement.png", date: "2026-11-04", label: "2026年11月4日" },
+    "ct-tian-cheng-yun": { image: "/visuals/commercial-teams/tian-chengyun-speed-ace-announcement.png", date: "2026-11-09", label: "2026年11月9日" },
+    "ct-yan-zheng-xun": { image: "/visuals/commercial-teams/yan-zhengxun-speed-ace-announcement.png", date: "2026-11-09", label: "2026年11月9日" },
+    "2025ZHAH02": { image: "/visuals/commercial-teams/zhang-haobo-speed-ace-announcement.png", date: "2026-07-28", label: "2026年7月28日" },
+    "2025YAOM01": { image: "/visuals/commercial-teams/yao-mengyu-speed-ace-announcement.png", date: "2026-07-28", label: "2026年7月28日" },
+    "2025YUMA02": { image: "/visuals/commercial-teams/yu-maoyang-speed-ace-announcement.png", date: "2026-07-28", label: "2026年7月28日" },
+    "2023ZHUF02": { image: "/visuals/commercial-teams/zhu-feiran-speed-ace-announcement.png", date: "2026-05-28", label: "2026年5月28日" },
+    "ct-wang-hao-ze": { image: "/visuals/commercial-teams/wang-haoze-speed-ace-announcement.png", date: "2026-05-28", label: "2026年5月28日" },
+    "2024LIYU06": { image: "/visuals/commercial-teams/li-yutong-speed-ace-announcement.png", date: "2025-12-24", label: "2025年12月24日" },
+    "2024WANG65": { image: "/visuals/commercial-teams/wang-zihao-speed-ace-announcement.png", date: "2025-08-15", label: "2025年8月15日" },
+    "2024WANG11": { image: "/visuals/commercial-teams/wang-guanze-speed-ace-announcement.png", date: "2025-05-29", label: "2025年5月29日" },
+    "2024WANG59": { image: "/visuals/commercial-teams/wang-yitong-speed-ace-announcement.png", date: "2025-04-01", label: "2025年4月1日" },
+    "2024HUAX01": { image: "/visuals/commercial-teams/hua-xia-speed-ace-announcement.png", date: "2025-06-03", label: "2025年6月3日" },
+    "2023JINY04": { image: "/visuals/commercial-teams/jin-yilin-speed-ace-announcement.png", date: "2025-06-03", label: "2025年6月3日" },
+    "2023MENG07": { image: "/visuals/commercial-teams/meng-sijun-speed-ace-announcement.png", date: "2025-05-20", label: "2025年5月20日" },
+    "ct-liu-xin-tong": { image: "/visuals/commercial-teams/liu-xintong-speed-ace-announcement.png", date: "2026-10-17", label: "2026年10月17日" }
+  };
+
 function TeamSection({ team, wcaNames, isAdmin, onEdit, onCreate }: {
   team: EditableCommercialTeam;
   wcaNames: Map<string, string>;
@@ -289,10 +332,13 @@ function TeamSection({ team, wcaNames, isAdmin, onEdit, onCreate }: {
   onEdit: (teamId: string, member: Person) => void;
   onCreate: (teamId: string) => void;
 }) {
-  const wcaCount = team.members.filter((m) => m.wcaId).length;
-  const cityCount = new Set(team.members.map((member) => member.city).filter(Boolean)).size;
   const themeClass = `commercial-team-block--${team.id}`;
   const logo = getTeamLogo(team.id);
+  const members = team.id === "gan-gurus" || team.id === "speed-ace-linghang" ? [...team.members].sort((a, b) => {
+    const aDate = announcements[a.wcaId || a.id]?.date;
+    const bDate = announcements[b.wcaId || b.id]?.date;
+    return (aDate || "9999").localeCompare(bDate || "9999");
+  }) : team.members;
 
   return (
     <div className={`commercial-team-block ${themeClass}`}>
@@ -302,21 +348,25 @@ function TeamSection({ team, wcaNames, isAdmin, onEdit, onCreate }: {
           <h2>{team.name}</h2>
           <div className="commercial-team-stats">
             <span>{team.members.length} 名成员</span>
-            <span>{cityCount || 1} 个城市</span>
-            {wcaCount > 0 ? <span className="wca-count">{wcaCount} 人已关联 WCA</span> : null}
           </div>
         </div>
-        <div className="commercial-team-logo" aria-label={`${team.name} 标识`}>
-          <span className="commercial-team-logo-mark">{logo.mark}</span>
+        <div className="commercial-team-logo" aria-label={`${team.sponsor || team.name} 品牌`}>
+          {logo.image ? (
+            // 官方 GANCUBE 网站提供的品牌图标。
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo.image} alt="GAN 品牌标志" />
+          ) : null}
           <span className="commercial-team-logo-text">
             <strong>{logo.title}</strong>
             <small>{logo.caption}</small>
           </span>
         </div>
       </div>
-      {team.description && <p className="commercial-team-description">{team.description}</p>}
+
+      {team.id === "gan-gurus" ? <p className="commercial-team-description">GAN Gurus 是 GANCUBE 旗下的魔方速拧战队，汇聚来自世界各地的优秀选手。 <a href="https://www.gancube.cn/introduction/" target="_blank" rel="noopener noreferrer">了解战队 ↗</a></p> : null}
+      {team.id === "speed-ace-linghang" || team.id === "speed-ace-qihang" ? <p className="commercial-team-description">宇宙爆速社（Speed ACE）是 GANCUBE 旗下的魔方战队。 <a href="https://www.gancube.cn/speedace/" target="_blank" rel="noopener noreferrer">官方介绍 ↗</a></p> : null}
       <div className="commercial-member-grid">
-        {team.members.map((member) => (
+        {members.map((member) => (
           <MemberCard key={member.id} member={member} wcaName={member.wcaId ? wcaNames.get(member.wcaId) : undefined} isAdmin={isAdmin} teamId={team.id} onEdit={onEdit} />
         ))}
         {isAdmin ? (
@@ -331,30 +381,45 @@ function TeamSection({ team, wcaNames, isAdmin, onEdit, onCreate }: {
   );
 }
 
-function getTeamLogo(teamId: string) {
+function getTeamLogo(teamId: string): { title: string; caption: string; image?: string } {
   switch (teamId) {
-    case "gan-gurus": return { mark: "G", title: "GAN", caption: "GURUS" };
-    case "speed-ace-linghang": return { mark: "S", title: "SPEED", caption: "ACE 领航" };
-    case "speed-ace-qihang": return { mark: "S", title: "SPEED", caption: "ACE 启航" };
-    case "mo-yu-team": return { mark: "M", title: "MoYu", caption: "TEAM" };
-    case "meng-zhi-team": return { mark: "梦", title: "MoYu", caption: "DREAM" };
-    case "future-stars-team": return { mark: "Q", title: "QiYi", caption: "STAR" };
-    default: return { mark: "T", title: "TEAM", caption: "CUBING" };
+    case "gan-gurus": return { title: "GAN", caption: "品牌", image: "/brand-logos/gan-official.png" };
+    case "speed-ace-linghang":
+    case "speed-ace-qihang": return { title: "GAN", caption: "品牌 · 宇宙爆速社", image: "/brand-logos/gan-official.png" };
+    case "mo-yu-team":
+    case "meng-zhi-team":
+    case "meng-zhi-city-alliance": return { title: "魔域文化", caption: "品牌" };
+    case "future-stars-team": return { title: "奇艺魔方格", caption: "品牌" };
+    default: return { title: "战队", caption: "成员" };
   }
 }
 
 function MemberCard({ member, wcaName, isAdmin, teamId, onEdit }: { member: Person; wcaName?: string; isAdmin: boolean; teamId: string; onEdit: (teamId: string, member: Person) => void }) {
+  const imageDialog = useRef<HTMLDialogElement>(null);
   const cubingUrl = member.wcaId ? `https://cubing.com/results/person/${member.wcaId}` : member.wcaUrl;
+  const announcement = ((teamId === "meng-zhi-city-alliance" && ["ct-han-yu-xuan-hld", "ct-li-jing-hao-hld"].includes(member.id)) || (teamId === "speed-ace-linghang" && member.id === "ct-liu-xin-tong") || (teamId === "speed-ace-qihang" && ["ct-wang-hao-ze", "ct-tian-cheng-yun", "ct-yan-zheng-xun", "ct-huang-zi-mo"].includes(member.id))) ? announcements[member.id] : member.wcaId && (teamId === "gan-gurus" || (teamId === "future-stars-team" && ["2023SUNY03", "2018WUMI02"].includes(member.wcaId)) || (teamId === "mo-yu-team" && member.wcaId === "2024LIZI01") || (teamId === "meng-zhi-team" && member.wcaId === "2024LIYI07") || (teamId === "meng-zhi-city-alliance" && ["2024JIAN08", "2025WANG68"].includes(member.wcaId)) || (teamId === "speed-ace-linghang" && ["2019GAOY03", "2025GAOY04", "2024ZHEN13", "2023ZHAN76", "2023XIAZ01", "2025LIYO01", "2024HANM01"].includes(member.wcaId)) || (teamId === "speed-ace-qihang" && ["2024WANG59", "2024HUAX01", "2023MENG07", "2024WANG11", "2023JINY04", "2024WANG65", "2024LIYU06", "2023ZHUF02", "2025ZHAH02", "2025YAOM01", "2025YUMA02"].includes(member.wcaId))) ? announcements[member.wcaId] : undefined;
 
   return (
     <div className="commercial-member-link">
       <div className="commercial-member-card">
+        {announcement ? (
+          <button type="button" className="commercial-announcement" onClick={() => imageDialog.current?.showModal()} aria-label={`查看${member.name}官宣完整海报`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={announcement.image} alt={`${member.name}官宣海报`} style={(["2025GAOY04", "2024HANM01", "2024WANG59", "2023MENG07", "2024WANG11", "2023JINY04", "2024HUAX01", "2024WANG65", "2024LIYU06", "2023ZHUF02", "2025ZHAH02", "2025YAOM01", "2025YUMA02"].includes(member.wcaId || "") || ["ct-liu-xin-tong", "ct-wang-hao-ze", "ct-tian-cheng-yun", "ct-yan-zheng-xun", "ct-huang-zi-mo"].includes(member.id)) ? { objectPosition: "22% 2%" } : undefined} />
+            <span>{announcement.date ? <time dateTime={announcement.date}>官宣日期：{announcement.label}</time> : null}<small>点击查看完整海报</small></span>
+          </button>
+        ) : null}
+        {announcement ? <dialog ref={imageDialog} className="commercial-image-dialog" onClick={(event) => { if (event.target === event.currentTarget) imageDialog.current?.close(); }}>
+          <button type="button" className="commercial-image-close" onClick={() => imageDialog.current?.close()} aria-label="关闭图片预览">×</button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={announcement.image} alt={`${member.name}官宣完整海报`} />
+        </dialog> : null}
         <div className="commercial-member-top">
           <div className="commercial-member-main">
             <strong>{member.name}</strong>
             <span className="commercial-member-meta">
-              <span>{member.gender || "未填性别"}</span>
-              <span>{member.city}</span>
+              {member.gender ? <span>{member.gender}</span> : null}
+              {member.city ? <span>{member.city}</span> : null}
             </span>
           </div>
           {cubingUrl ? (
@@ -362,13 +427,9 @@ function MemberCard({ member, wcaName, isAdmin, teamId, onEdit }: { member: Pers
               <ExternalLink size={11} />
               {member.wcaId || "WCA"}
             </a>
-          ) : member.wcaId ? (
-            <span className="wca-id-badge" title={wcaName}>{member.wcaId}</span>
-          ) : (
-            <span className="wca-id-badge wca-id-badge--pending">待关联</span>
-          )}
+          ) : null}
         </div>
-        {member.bio && <p className="commercial-member-bio">{member.bio}</p>}
+        {member.bio && <details className="commercial-bio-details"><summary>选手简介</summary><p className="commercial-member-bio">{member.bio}</p></details>}
         {member.specialties && member.specialties.length > 0 && (
           <div className="commercial-member-tags">
             {member.specialties.map((tag) => (

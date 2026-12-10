@@ -310,6 +310,42 @@ export const commercialTeamMembers: Person[] = [
     wcaUrl: "https://cubing.com/results/person/2023ZHUF02"
   },
   {
+    id: "ct-huang-zi-mo",
+    slug: "huang-zi-mo",
+    name: "黄梓墨",
+    city: "",
+    avatar: "/visuals/avatar-default.svg",
+    roles: ["运动员"],
+    gender: "男",
+    bio: "",
+    visible: true,
+    mainEvent: "三阶速拧"
+  },
+  {
+    id: "ct-tian-cheng-yun",
+    slug: "tian-cheng-yun",
+    name: "田澄云",
+    avatar: "/visuals/avatar-default.svg",
+    roles: ["运动员"],
+    city: "沈阳",
+    gender: "男",
+    bio: "",
+    visible: true,
+    mainEvent: "三阶速拧"
+  },
+  {
+    id: "ct-yan-zheng-xun",
+    slug: "yan-zheng-xun",
+    name: "闫政勋",
+    avatar: "/visuals/avatar-default.svg",
+    roles: ["运动员"],
+    city: "沈阳",
+    gender: "男",
+    bio: "",
+    visible: true,
+    mainEvent: "三阶速拧"
+  },
+  {
     id: "ct-wang-hao-ze",
     slug: "wang-hao-ze",
     name: "王皓泽",
@@ -343,7 +379,7 @@ export const commercialTeamMembers: Person[] = [
     roles: ["运动员"],
     city: "沈阳",
     gender: "女",
-    bio: "",
+    bio: "2025年开始接触魔方，先后进入宇宙爆速社启航队、领航队。官宣海报所载 CubeStation 三阶单次个人最佳为 7.562 秒。曾获2026年辽宁省魔方运动公开赛三阶U8组冠军、青少年魔方竞速挑战赛全国总决赛三阶U7组冠军。",
     visible: true,
     mainEvent: "三阶速拧"
   },
@@ -429,7 +465,7 @@ export const commercialTeamMembers: Person[] = [
     roles: ["运动员"],
     city: "葫芦岛",
     gender: "男",
-    bio: "魔域梦之队成员（葫芦岛）",
+    bio: "梦之队城市联盟战队成员（葫芦岛）",
     visible: true,
     mainEvent: "三阶速拧",
     wcaId: "2024JIAN08",
@@ -444,7 +480,7 @@ export const commercialTeamMembers: Person[] = [
     city: "葫芦岛",
     gender: "女",
     specialties: ["枫叶"],
-    bio: "魔域梦之队成员（葫芦岛）",
+    bio: "梦之队城市联盟战队成员（葫芦岛）",
     visible: true,
     mainEvent: "三阶速拧"
   },
@@ -457,7 +493,7 @@ export const commercialTeamMembers: Person[] = [
     city: "葫芦岛",
     gender: "男",
     specialties: ["枫叶"],
-    bio: "魔域梦之队成员（葫芦岛）",
+    bio: "梦之队城市联盟战队成员（葫芦岛）",
     visible: true,
     mainEvent: "三阶速拧"
   },
@@ -469,7 +505,7 @@ export const commercialTeamMembers: Person[] = [
     roles: ["运动员"],
     city: "葫芦岛",
     gender: "男",
-    bio: "魔域梦之队成员（葫芦岛）",
+    bio: "梦之队城市联盟战队成员（葫芦岛）",
     visible: true,
     mainEvent: "三阶速拧",
     wcaId: "2025WANG68",
@@ -525,7 +561,7 @@ export const commercialTeams: CommercialTeam[] = [
     brandUrl: "https://www.gancube.com",
     description: "Speed ACE（宇宙爆速社）是 GANCUBE 旗下面向青少年的梯队体系，分为领航队和启航队。领航队汇聚省内成绩突出的青少年选手，多人已在 WCA 赛事中取得优异名次。",
     members: commercialTeamMembers.filter(m =>
-      ["高云淼", "高雨宸", "郑名竹", "张涵涤", "夏紫晨", "李祐萱", "韩沐遥"].includes(m.name)
+      ["高云淼", "高雨宸", "郑名竹", "张涵涤", "夏紫晨", "李祐萱", "韩沐遥", "刘欣彤"].includes(m.name)
     )
   },
   {
@@ -535,7 +571,7 @@ export const commercialTeams: CommercialTeam[] = [
     brandUrl: "https://www.gancube.com",
     description: "启航队是宇宙爆速社面向新生代选手的培养梯队，成员持续更新中。",
     members: commercialTeamMembers.filter(m =>
-      ["王一桐", "孟思竣", "王冠泽", "金奕霖", "王梓灏", "李雨桐", "朱斐然", "王皓泽", "华夏", "刘欣彤", "姚孟妤", "张皓博", "于茂洋"].includes(m.name)
+      ["王一桐", "孟思竣", "王冠泽", "金奕霖", "王梓灏", "李雨桐", "朱斐然", "王皓泽", "华夏", "姚孟妤", "张皓博", "于茂洋", "田澄云", "闫政勋", "黄梓墨"].includes(m.name)
     )
   },
   {
@@ -553,8 +589,16 @@ export const commercialTeams: CommercialTeam[] = [
     brandUrl: "https://moyucube.com/en/",
     description: "魔域梦之队是魔域旗下青少年梯队，面向具有成长潜力的年轻选手提供训练、器材和赛事支持。辽宁成员来自沈阳、葫芦岛等地，是辽宁魔方战队跨地区合作和青少年培养的重要组成部分。",
     members: commercialTeamMembers.filter(m =>
-      ["李易庭洋", "蒋茗朗", "韩雨轩", "李靖豪", "王澍"].includes(m.name)
+      ["李易庭洋"].includes(m.name)
     )
+  },
+  {
+    id: "meng-zhi-city-alliance",
+    name: "梦之队城市联盟战队",
+    sponsor: "魔域文化 · 梦之队",
+    brandUrl: "https://moyucube.com/en/",
+    description: "魔域梦之队城市联盟战队。",
+    members: commercialTeamMembers.filter(m => ["蒋茗朗", "韩雨轩", "李靖豪", "王澍"].includes(m.name))
   },
   {
     id: "future-stars-team",

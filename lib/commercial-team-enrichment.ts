@@ -25,7 +25,7 @@ const EVENT_NAMES: Record<string, string> = {
 };
 
 const TEAM_SUFFIX: Record<string, string> = {
-  "GAN Gurus": "GAN战队成员。",
+  "GAN Gurus": "",
   "宇宙爆速社·领航队": "宇宙爆速社领航队成员。",
   "宇宙爆速社·启航队": "宇宙爆速社启航队成员。",
   "魔域战队": "魔域战队成员。",
@@ -180,7 +180,7 @@ export async function enrichMembers(
       }
       const specialties = [...tagSet];
 
-      const suffix = TEAM_SUFFIX[item.teamName] || `${item.teamName}成员。`;
+      const suffix = TEAM_SUFFIX[item.teamName] ?? `${item.teamName}成员。`;
       const lines: string[] = [];
 
       for (const t of top) {

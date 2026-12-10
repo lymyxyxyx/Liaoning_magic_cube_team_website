@@ -805,3 +805,88 @@ a.commercial-member-link:hover {
   background: #ecfdf3;
   color: var(--green);
 }
+
+/* 战队目录：减少装饰，突出品牌与成员信息。 */
+.commercial-team-block { gap: 14px; padding: 30px 0; border-color: var(--line); }
+.commercial-team-header { padding: 20px 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; }
+.commercial-team-header::before, .commercial-team-header::after { display: none; }
+.commercial-team-header h2 { color: var(--text-strong); font-size: clamp(22px, 2.3vw, 28px); }
+.commercial-team-logo { min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.commercial-team-logo img { display: block; width: 42px; height: 42px; object-fit: contain; }
+.commercial-team-logo-text { color: var(--text-strong); }
+.commercial-team-logo-text strong { font-size: 14px; }
+.commercial-team-logo-text small { color: var(--muted); font-size: 11px; font-weight: 500; }
+.commercial-team-stats { gap: 14px; }
+.commercial-team-stats span { min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); }
+.commercial-team-description { font-size: 14px; }
+.commercial-member-grid { gap: 12px; }
+.commercial-member-link { border: 1px solid var(--line); background: var(--surface); }
+.commercial-member-card { gap: 10px; padding: 16px; }
+.commercial-member-main strong { color: var(--text-strong); }
+.commercial-member-meta span { padding: 0; background: transparent; }
+.commercial-member-meta { gap: 10px; }
+
+/* 紧凑目录：保留简介和管理入口，按需展开。 */
+.commercial-admin-access { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.commercial-admin-access summary, .commercial-bio-details summary { cursor: pointer; width: fit-content; }
+.commercial-admin-login { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.commercial-submission-panel { padding: 10px 14px; margin-bottom: 8px; }
+.commercial-submission-panel div { gap: 2px; }
+.commercial-team-block { gap: 8px; padding: 18px 0; }
+.commercial-team-header { padding: 8px 0 12px; }
+.commercial-team-header h2 { margin: 3px 0 5px; font-size: 21px; }
+.commercial-member-grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 8px; }
+.commercial-member-card { gap: 6px; padding: 10px 11px; }
+.commercial-member-main strong { font-size: 15px; }
+.commercial-member-meta { gap: 8px; }
+.commercial-member-tags { margin-top: 0; gap: 4px; }
+.commercial-member-tag { padding: 1px 7px; font-size: 11px; }
+.commercial-bio-details { font-size: 12px; color: var(--muted); }
+.commercial-bio-details[open] summary { margin-bottom: 6px; }
+.commercial-member-bio { font-size: 12px; }
+@media (max-width: 560px) { .commercial-member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .commercial-member-top { flex-wrap: wrap; gap: 5px; } }
+.commercial-page-hero { padding-top: 20px; padding-bottom: 20px; }
+.commercial-page-hero h1 { margin-top: 4px; margin-bottom: 5px; }
+
+.commercial-announcement { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.commercial-announcement img { width: 66px; height: 76px; object-fit: cover; object-position: 50% 13%; border-radius: 5px; background: var(--soft); }
+.commercial-announcement span { display: grid; gap: 3px; min-width: 0; }
+.commercial-announcement strong { font-size: 12px; color: var(--text-strong); }
+.commercial-announcement time, .commercial-announcement small { color: var(--muted); font-size: 11px; }
+.commercial-announcement:hover small { color: var(--blue); }
+
+.commercial-member-tags { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+.commercial-member-tag { flex: 0 0 auto; padding: 1px 6px; font-size: 10px; }
+
+.commercial-member-tags { flex-wrap: wrap; overflow: visible; padding-bottom: 0; }
+.commercial-team-block--gan-gurus .commercial-member-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(190px, 1fr);
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.commercial-team-block--gan-gurus .commercial-member-grid {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: visible;
+  padding-bottom: 0;
+}
+@media (max-width: 1100px) {
+  .commercial-team-block--gan-gurus .commercial-member-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .commercial-team-block--gan-gurus .commercial-member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+button.commercial-announcement { width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.commercial-image-dialog { position: fixed; margin: auto; padding: 0; border: 0; background: transparent; max-width: min(94vw, 1000px); max-height: 92vh; overflow: auto; }
+.commercial-image-dialog::backdrop { background: rgba(0, 0, 0, .78); }
+.commercial-image-dialog img { display: block; width: 100%; height: auto; }
+.commercial-image-close { position: sticky; top: 8px; float: right; z-index: 1; margin: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: #222; font-size: 26px; cursor: pointer; }
+.commercial-image-dialog { overflow: visible; width: fit-content; height: fit-content; }
+.commercial-image-dialog img { width: auto; height: auto; max-width: min(90vw, 1000px); max-height: 88vh; object-fit: contain; }
+.commercial-image-close { position: absolute; top: 0; right: 0; float: none; }
