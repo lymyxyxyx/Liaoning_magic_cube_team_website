@@ -1,0 +1,177 @@
+/* ─────────────────────────────────────────────────────────────
+   专题（/topics、/topics/[slug]）
+   ───────────────────────────────────────────────────────────── */
+
+.topic-sections {
+  display: grid;
+  gap: 8px;
+}
+
+.topic-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 8px;
+  font-size: 19px;
+}
+
+.topic-block {
+  margin-top: 30px;
+}
+
+.topic-block > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+/* 关联赛事列表 */
+.topic-competition-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.topic-competition-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.topic-competition-item:hover {
+  border-color: var(--blue);
+}
+
+.topic-competition-item strong {
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+.topic-competition-item span {
+  color: var(--text-body);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 图集 */
+.topic-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.topic-gallery figure {
+  margin: 0;
+}
+
+.topic-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.topic-gallery figcaption {
+  margin-top: 6px;
+  color: var(--text-body);
+  font-size: 12.5px;
+}
+
+/* 底部链接按钮组 */
+.topic-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+/* ── 专题后台（/admin/topics） ── */
+
+.topic-admin-block {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.topic-admin-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.topic-admin-block-head strong {
+  font-size: 13.5px;
+}
+
+.topic-admin-section {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+
+.topic-admin-section-head,
+.topic-admin-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topic-admin-section-head input {
+  flex: 1;
+}
+
+.topic-admin-link input {
+  flex: 1;
+  min-width: 0;
+}
+
+.topic-admin-section textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.topic-admin-section-head input,
+.topic-admin-link input {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+@media (max-width: 640px) {
+  .topic-competition-list {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-admin-link {
+    flex-wrap: wrap;
+  }
+
+  .topic-admin-link input {
+    flex: 1 1 100%;
+  }
+}

@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { isWeeklyCompetitionEnabled } from "@/lib/weekly-feature";
 import { listWeeklyMeetOptions } from "@/lib/weekly-entry-store";
 import { isGuestVisibleWeeklyMeet } from "@/lib/weekly-guest-history";
+
+export const metadata: Metadata = {
+  title: "周赛历史",
+  description: "辽宁线上周赛历届比赛列表与成绩回看。",
+  alternates: { canonical: "/weekly/history" },
+  openGraph: { type: "website", url: "/weekly/history", title: "周赛历史" }
+};
 
 export const dynamic = "force-dynamic";
 

@@ -8,6 +8,11 @@ const adminCards = [
     description: "发布与维护首页和新闻页展示的赛事、成绩、公告与活动动态。"
   },
   {
+    title: "专题栏目",
+    href: "/admin/topics",
+    description: "维护省赛、国赛等长期专题：章节内容、关联赛事、图集与入口链接。"
+  },
+  {
     title: "辽宁选手库",
     href: "/admin/local-player-library",
     description: "维护本地选手 WCA ID、省份、城市和人工核对记录。"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { PageHero } from "@/components/page-hero";
 import { BIG_STACK_EVENTS, isBigStackEvent, listBigStackRecords, publicBigStackRecord } from "@/lib/big-stack";
@@ -9,6 +10,13 @@ import { notFound } from "next/navigation";
 import { decorateBigStackRecords } from "@/lib/big-stack-player-display";
 import { BigStackConsole } from "./big-stack-console";
 import { WeeklyInlineAdminLogin } from "@/components/weekly-inline-admin-login";
+
+export const metadata: Metadata = {
+  title: "大堆总榜",
+  description: "辽宁线上周赛大堆项目总榜：各项目历史最佳成绩与纪录汇总。",
+  alternates: { canonical: "/weekly/big-stack" },
+  openGraph: { type: "website", url: "/weekly/big-stack", title: "大堆总榜" }
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { CalendarDays, MapPin, Medal, Trophy } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { provincialResults, type ProvincialResultRow } from "@/lib/provincial-results";
+
+export const metadata: Metadata = {
+  title: "2026 辽宁省魔方运动公开赛",
+  description: "2026 年辽宁省魔方运动公开赛专题：赛程安排、比赛成绩与辽宁选手表现。",
+  alternates: { canonical: "/provincial-competition" },
+  openGraph: { type: "website", url: "/provincial-competition", title: "2026 辽宁省魔方运动公开赛" }
+};
 
 type ResultGroup = {
   key: string;

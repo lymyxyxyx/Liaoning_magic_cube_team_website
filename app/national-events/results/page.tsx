@@ -1,7 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, Trophy } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { LazyNationalResultsTable, NationalResultsClient } from "./national-results-client";
+
+export const metadata: Metadata = {
+  title: "国赛比赛成绩",
+  description: "2026 中国魔方运动巡回赛五组别项目成绩、全能成绩与接力成绩查询。",
+  alternates: { canonical: "/national-events/results" },
+  openGraph: { type: "website", url: "/national-events/results", title: "国赛比赛成绩" }
+};
 import {
   nationalAllAroundResults,
   nationalRelayResults,

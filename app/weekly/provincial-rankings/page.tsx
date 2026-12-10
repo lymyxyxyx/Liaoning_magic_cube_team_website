@@ -1,10 +1,18 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { isWeeklyCompetitionEnabled } from "@/lib/weekly-feature";
 import { listWeeklyProvincialRankingEvents, listWeeklyProvincialRankings, WEEKLY_PROVINCIAL_RANKING_NOTE } from "@/lib/weekly-provincial-ranking";
 import { buildWeeklyProvincialRankingView } from "@/lib/weekly-provincial-ranking-view";
 import { getWeeklyMeetMenuLabel } from "@/lib/weekly-meet-label";
+
+export const metadata: Metadata = {
+  title: "辽宁省周赛榜",
+  description: "辽宁线上周赛省榜：按辽宁各市划分的选手成绩排名。",
+  alternates: { canonical: "/weekly/provincial-rankings" },
+  openGraph: { type: "website", url: "/weekly/provincial-rankings", title: "辽宁省周赛榜" }
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { nationalQualifiers, type NationalQualifier } from "@/lib/national-events";
+
+export const metadata: Metadata = {
+  title: "国赛资格赛",
+  description: "2026 中国魔方运动巡回赛预赛/资格赛分组名单与晋级规则。",
+  alternates: { canonical: "/national-events/qualifiers" },
+  openGraph: { type: "website", url: "/national-events/qualifiers", title: "国赛资格赛" }
+};
 
 type QualifierGroup = {
   key: string;

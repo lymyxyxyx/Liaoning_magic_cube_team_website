@@ -3,25 +3,7 @@
 import Link from "next/link";
 import { type SyntheticEvent, useEffect, useRef } from "react";
 import { Shield, ChevronDown, Menu, X } from "lucide-react";
-
-type NavItem = {
-  href?: string;
-  label: string;
-  children?: { href: string; label: string }[];
-};
-
-const navItems: NavItem[] = [
-  { href: "/", label: "首页" },
-  { href: "/weekly", label: "周赛" },
-  { href: "/liaoning-rankings", label: "辽宁排名" },
-  { href: "/liaoning-records", label: "辽宁纪录" },
-  { href: "/person", label: "辽宁选手" },
-  { href: "/rankings", label: "WCA排名" },
-  { href: "/competitions", label: "赛事列表" },
-  { href: "/liaoning-competitions", label: "辽宁选手参赛记录" },
-  { href: "/judges", label: "裁判员" },
-  { href: "/commercial-teams", label: "战队成员" }
-];
+import { mainNav } from "@/lib/nav";
 
 export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
@@ -74,7 +56,7 @@ export function SiteHeader() {
         </span>
       </Link>
       <nav className="main-nav" aria-label="主导航">
-        {navItems.map((item) => {
+        {mainNav.map((item) => {
           const hasChildren = item.children && item.children.length > 0;
 
           if (!hasChildren) {
@@ -112,7 +94,7 @@ export function SiteHeader() {
             <X size={16} />
             关闭菜单
           </button>
-          {navItems.map((item) => {
+          {mainNav.map((item) => {
             const hasChildren = item.children && item.children.length > 0;
 
             if (!hasChildren) {

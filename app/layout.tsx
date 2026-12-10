@@ -3,12 +3,30 @@ import Link from "next/link";
 import { GeistSans } from "geist/font/sans";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { SiteHeader } from "@/components/site-header";
-import "./globals.css";
+import { footerNav } from "@/lib/nav";
+
+// 样式按序导入，顺序即层叠顺序（拆分自原 globals.css，拼接等价）。
+// 修改/新增样式时请放进对应领域文件，保持此顺序不变。
+import "./styles/01-tokens-base.css";
+import "./styles/02-search-news.css";
+import "./styles/03-cards-admin.css";
+import "./styles/04-weekly-competitions.css";
+import "./styles/05-rankings-events.css";
+import "./styles/06-commercial.css";
+import "./styles/07-responsive-patches.css";
+import "./styles/08-dark-mode.css";
+import "./styles/09-person.css";
+import "./styles/10-weekly-tail.css";
+import "./styles/11-components.css";
+import "./styles/12-home.css";
+import "./styles/13-topics.css";
 
 const siteName = "辽宁地区魔方信息查询网";
 const siteDescription =
   "辽宁地区魔方信息查询网汇集辽宁地区魔方选手、排名、赛事活动与荣誉经历等资料，供选手、家长和魔方爱好者查询参考。";
 
+// 注意：不要在这里设置 alternates.canonical —— 根布局的 canonical 会被
+// 所有未自行覆盖的页面继承，导致全站页面都声明 canonical 为首页。
 export const metadata: Metadata = {
   metadataBase: new URL("https://lncubing.com"),
   title: {
@@ -18,14 +36,10 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: siteName,
   keywords: ["辽宁魔方", "沈阳魔方", "魔方", "WCA", "辽宁排名", "辽宁纪录", "魔方比赛", "速拧"],
-  alternates: {
-    canonical: "/"
-  },
   openGraph: {
     type: "website",
     siteName,
     locale: "zh_CN",
-    url: "/",
     title: siteName,
     description: siteDescription
   },
@@ -55,12 +69,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span>汇集辽宁地区魔方选手的排名、赛事与档案信息</span>
             </div>
             <nav className="footer-nav" aria-label="底部导航">
-              <Link href="/liaoning-rankings">辽宁排名</Link>
-              <Link href="/person">辽宁选手</Link>
-              <Link href="/competitions">赛事记录</Link>
-              <Link href="/judges">裁判员</Link>
-              <Link href="/about">关于本站</Link>
-              <Link href="/privacy">隐私说明</Link>
+              {footerNav.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  {item.label}
+                </Link>
+              ))}
             </nav>
             <div className="footer-meta">
               <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">

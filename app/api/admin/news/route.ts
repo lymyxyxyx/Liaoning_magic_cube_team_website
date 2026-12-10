@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readNews, writeNews, type NewsItem } from "@/lib/news-store";
+import { createNewsItem, readNews } from "@/lib/news-store";
+import { validateNewsPayload } from "@/lib/news-validation";
+import type { NewsItem } from "@/lib/news-types";
 
-// Session-gated by middleware (/api/admin/*). Returns all items including drafts.
+// Session-gated by middleware (/api/admin/*). Returns all items including
+// drafts (GET) and creates a single item (POST).
 export const dynamic = "force-dynamic";
+
+type CreatePayload = Partial<NewsItem>;
 
 export async function GET() {
   try {
@@ -15,16 +20,15 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const payload = (await request.json().catch(() => null)) as { news?: NewsItem[] } | null;
-  if (!Array.isArray(payload?.news)) {
-    return NextResponse.json({ message: "新闻数据不正确" }, { status: 400 });
-  }
+  const payload = (await request.json().catch(() => null)) as CreatePayload | null;
+  const error = validateNewsPayload({ ...payload, title: payload?.title ?? "" });
+  if (error) return NextResponse.json({ message: error }, { status: 400 });
 
   try {
-    const news = await writeNews(payload.news);
-    return NextResponse.json({ news });
-  } catch (error) {
-    console.error("admin news save failed", error);
-    return NextResponse.json({ message: "保存新闻失败" }, { status: 500 });
+    const item = await createNewsItem(payload as CreatePayload);
+    return NextResponse.json({ item }, { status: 201 });
+  } catch (err) {
+    console.error("admin news create failed", err);
+    return NextResponse.json({ message: err instanceof Error ? err.message : "创建新闻失败" }, { status: 500 });
   }
 }

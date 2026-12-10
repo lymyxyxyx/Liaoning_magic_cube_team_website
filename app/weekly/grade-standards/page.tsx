@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
+
+export const metadata: Metadata = {
+  title: "竞速运动技能等级标准",
+  description: "沈阳市魔方运动协会竞速运动技能等级测评标准：各项目段位与星级对应成绩要求。",
+  alternates: { canonical: "/weekly/grade-standards" },
+  openGraph: { type: "website", url: "/weekly/grade-standards", title: "竞速运动技能等级标准" }
+};
 
 const columns = ["金字塔", "三阶", "二阶", "斜转", "四阶", "五阶", "二盲", "三盲", "枫叶", "镜面", "火山魔塔", "REDI", "二重奏"];
 type Row = { level: string; stars: string; values: string[]; tone: "master" | "expert" | "pro" | "advanced" | "intermediate" | "beginner" };

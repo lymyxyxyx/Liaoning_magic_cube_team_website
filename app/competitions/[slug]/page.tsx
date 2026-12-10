@@ -18,8 +18,9 @@ export function generateStaticParams() {
   return competitions.map((competition) => ({ slug: competition.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const competition = getCompetitionBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const competition = getCompetitionBySlug(slug);
   if (!competition) return { title: "未找到该赛事" };
 
   const name = getCompetitionDisplayName(competition);
@@ -39,8 +40,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function CompetitionDetailPage({ params }: { params: { slug: string } }) {
-  const competition = getCompetitionBySlug(params.slug);
+export default async function CompetitionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const competition = getCompetitionBySlug(slug);
 
   if (!competition) {
     notFound();

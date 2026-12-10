@@ -1,0 +1,574 @@
+/* ─────────────────────────────────────────────────────────────
+   首页新增模块：Hero 头条新闻 + 数据总览条 + 三面板
+   ───────────────────────────────────────────────────────────── */
+
+/* 浅蓝底色为首页增加层次，同时保持文字清晰。 */
+.hero-band {
+  background: linear-gradient(135deg, #f2f6fc 0%, #e4ecf9 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .hero-band {
+    background: linear-gradient(135deg, #19243a 0%, #223858 100%);
+  }
+}
+
+.hero-band::before {
+  content: none;
+}
+
+.hero-band h1 {
+  color: var(--text-strong);
+}
+
+.hero-band p {
+  color: var(--text-body);
+}
+
+.hero-band .eyebrow {
+  color: var(--blue);
+}
+
+.hero-actions .home-finals-button,
+.hero-actions .home-person-button,
+.hero-actions .home-record-button,
+.hero-actions .home-competition-button {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: none;
+}
+
+.hero-actions .home-finals-button:hover,
+.hero-actions .home-person-button:hover,
+.hero-actions .home-record-button:hover,
+.hero-actions .home-competition-button:hover {
+  border-color: var(--blue);
+  background: var(--soft);
+  color: var(--text-strong);
+  box-shadow: none;
+}
+
+/* Hero 右侧：头条新闻卡组 */
+.home-hero-news {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  min-width: 0;
+}
+
+.home-hero-news-empty {
+  display: grid;
+  gap: 8px;
+  padding: 26px 22px;
+}
+
+/* 头条卡：大图 + 大标题 */
+.news-card--featured {
+  position: relative;
+}
+
+.news-card--featured .news-card-cover {
+  aspect-ratio: 16 / 7;
+}
+
+.news-card--featured .news-card-body {
+  gap: 9px;
+  padding: 18px 20px;
+}
+
+.news-card--featured .news-card-title {
+  font-size: 21px;
+  line-height: 1.32;
+}
+
+.news-card--featured .news-card-summary {
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+}
+
+.news-card-arrow {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.news-card--featured:hover .news-card-arrow {
+  color: var(--blue);
+}
+
+.news-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.news-card-tags span {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text-body);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Hero 里的两条次要新闻：压缩版 row 卡 */
+.home-hero-news .news-card--row .news-card-cover {
+  width: 132px;
+}
+
+.home-hero-news .news-card--row .news-card-body {
+  gap: 5px;
+  padding: 12px 14px;
+  justify-content: center;
+}
+
+.home-hero-news .news-card--row .news-card-title {
+  font-size: 14.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-hero-news .news-card--row .news-card-summary {
+  display: none;
+}
+
+.home-hero-news .news-card--row .news-card-meta {
+  font-size: 11.5px;
+}
+
+/* ── 最近赛事面板：日期块 + 场馆（借鉴粗饼 date-label 设计） ── */
+.home-panel-item--event {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+}
+
+/* 覆盖通用的 `.home-panel-item > span:first-child` 基线对齐规则 */
+.home-panel-item.home-panel-item--event .home-date-block {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
+  line-height: 1.05;
+}
+
+.home-date-block b {
+  color: var(--text-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.home-date-block i {
+  color: var(--text-strong);
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-event-main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-event-main .home-panel-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 场馆可能很长：截断一行，hover 用 title 看全称 */
+.home-event-main .home-panel-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 最新纪录（借鉴粗饼首页「最新纪录」行式布局） ── */
+.home-record-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.home-record-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.home-record-item:hover {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
+
+.home-record-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.home-record-main b {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-record-main small {
+  overflow: hidden;
+  color: var(--text-body);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-record-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-record-mode {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--text-body);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.home-record-mode--single {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--blue-deep);
+}
+
+.home-record-mode--average {
+  background: rgba(13, 148, 136, 0.1);
+  color: #0f766e;
+}
+
+.home-record-side strong {
+  color: var(--blue-deep);
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 640px) {
+  .home-record-list {
+    grid-template-columns: 1fr;
+  }
+
+  .home-record-item {
+    padding: 11px 13px;
+  }
+
+  .home-record-side strong {
+    font-size: 16px;
+  }
+}
+
+/* 数据总览条 */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.home-stat {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+}
+
+.home-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-body);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.home-stat-value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 三面板 */
+.home-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home-panels .ui-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-panel-list {
+  display: grid;
+  gap: 2px;
+}
+
+.home-panel-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.home-panel-item:last-child {
+  border-bottom: 0;
+}
+
+.home-panel-item > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.home-panel-item b,
+.home-panel-link {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-strong);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-panel-link:hover {
+  color: var(--blue);
+}
+
+.home-panel-sub {
+  flex: none;
+  color: var(--text-body);
+  font-size: 11.5px;
+}
+
+.home-panel-meta {
+  flex: none;
+  color: var(--text-body);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-rank-result {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-panel-foot {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* 响应式：4 档断点 480 / 640 / 900 */
+@media (max-width: 900px) {
+  .home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .home-stat-value {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-stats {
+    gap: 10px;
+  }
+
+  .home-stat {
+    padding: 12px 14px;
+  }
+}
+
+/* 新闻索引：单列阅读流与独立搜索区。 */
+.news-index { max-width: 1060px; }
+.news-search {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.news-search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.news-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-strong);
+  font: inherit;
+}
+.news-index .news-filter { margin-bottom: 20px; }
+.news-index-list {
+  padding: 0 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.news-index-item { padding: 24px 0; }
+.news-index-item + .news-index-item { border-top: 1px solid var(--line); }
+.news-index-badges { display: flex; gap: 8px; align-items: center; }
+.news-index-item h2 { margin: 10px 0; font-size: clamp(18px, 2vw, 21px); line-height: 1.4; }
+.news-index-item h2 a:hover { color: var(--blue); }
+.news-index-item p { margin: 0 0 14px; color: var(--text-body); line-height: 1.75; }
+.news-index-more { color: var(--blue); font-size: 14px; font-weight: 600; }
+.news-index-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) {
+  .news-index-list { padding: 0 18px; }
+  .news-search { padding: 14px; }
+}
+
+.news-index-hero {
+  max-width: 1060px;
+  margin-top: 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.news-breadcrumb { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--muted); font-size: 13px; }
+.news-breadcrumb a:hover { color: var(--blue); }
+.news-breadcrumb span:last-child { color: var(--text-strong); font-weight: 600; }
+.news-index-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.news-index-hero h1 { margin: 8px 0 14px; color: var(--text-strong); font-size: clamp(24px, 3vw, 30px); line-height: 1.25; }
+.news-index-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.news-index-stats span { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12px; }
+.news-index-stats strong { margin-left: 4px; color: var(--text-strong); font-size: 14px; }
+.news-index.section { padding-top: 20px; }
+.news-search { box-shadow: var(--shadow-soft); }
+.news-search button { background: var(--blue); border-color: var(--blue); color: white; }
+.news-search button:hover { background: var(--blue-deep); border-color: var(--blue-deep); color: white; }
+.news-filter-panel { margin-bottom: 20px; }
+.news-filter-panel summary { width: fit-content; color: var(--text-body); cursor: pointer; font-size: 13px; font-weight: 600; }
+.news-filter-panel .news-filter { margin: 14px 0 0; }
+.news-index-badges .news-tag, .news-index-badges .news-pin { display: inline-flex; align-items: center; gap: 4px; }
+.news-index-item p { font-size: 15px; }
+.news-index-meta time, .news-index-meta span { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 600px) {
+  .news-index-hero { margin-top: 20px; padding: 18px; }
+}
+
+/* 新闻页的阅读尺寸与列表密度。 */
+.news-index-hero,
+.news-index { max-width: 1200px; }
+.news-index-hero { border-radius: 6px; padding: 18px 20px; }
+.news-index-hero h1 { font-size: 28px; font-weight: 700; margin: 8px 0 12px; }
+.news-search { border-radius: 6px; padding: 20px; }
+.news-search input { min-height: 50px; border-radius: 12px; font-size: 15px; }
+.news-search button { min-width: 68px; border-radius: 7px; }
+.news-filter-panel { margin-bottom: 16px; }
+.news-index-list { border-radius: 6px; padding: 0 20px; }
+.news-index-item { padding: 18px 0 16px; }
+.news-index-item h2 { margin: 10px 0 18px; font-size: 20px; font-weight: 700; line-height: 1.4; }
+.news-index-item p { margin-bottom: 16px; font-size: 16px; line-height: 1.65; color: var(--muted); }
+.news-index-more { font-size: 14px; font-weight: 600; }
+.news-index-meta { margin-top: 10px; font-size: 12px; }
+@media (max-width: 600px) {
+  .news-index-hero, .news-index { width: calc(100% - 32px); }
+  .news-index-hero { padding: 18px 20px; }
+  .news-index-hero h1 { font-size: 26px; }
+  .news-search { padding: 16px; }
+  .news-index-list { padding: 0 20px; }
+  .news-index-item h2 { font-size: 19px; }
+}
+
+.news-admin-summary { cursor: pointer; font-weight: 700; color: var(--text-strong); }
+.news-admin-summary span { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.news-admin-card[open] .news-admin-summary { margin-bottom: 18px; }
+.news-admin-advanced { margin: 16px 0; }
+.news-admin-advanced summary { cursor: pointer; color: var(--text-body); font-size: 14px; font-weight: 600; }
+.news-admin-advanced[open] summary { margin-bottom: 14px; }
+.news-admin-preview-button { margin: 12px 0 0 10px; }
+.news-admin-preview { margin-top: 20px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.news-admin-preview-label { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+.news-admin-preview .news-article { margin: 0 auto; }
+.news-admin-preview .news-article-meta { flex-wrap: wrap; }
+
+/* 棋牌国赛：紧凑的赛程列表与可展开规程。 */
+.national-compact { max-width: 1100px; padding-top: 40px; padding-bottom: 64px; }
+.national-compact-header { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.national-compact-header h1 { margin: 10px 0 12px; font-size: clamp(26px, 3.5vw, 38px); line-height: 1.25; }
+.national-compact-header p, .national-compact-intro { max-width: 850px; color: var(--text-body); line-height: 1.7; }
+.national-compact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.national-compact-actions > a:last-child, .national-compact-links a { color: var(--blue); font-weight: 600; font-size: 14px; }
+.national-compact-section { padding-top: 30px; }
+.national-compact-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 14px; }
+.national-compact-heading h2 { margin: 5px 0 0; font-size: 22px; }
+.national-compact-heading > span, .national-compact-caption { color: var(--muted); font-size: 13px; }
+.national-compact-list { border-top: 1px solid var(--line); }
+.national-compact-row { display: grid; grid-template-columns: 90px 160px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--text-body); font-size: 14px; }
+.national-compact-row strong { color: var(--text-strong); }
+.national-compact-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.national-compact-caption { margin-top: 12px; }
+.national-compact-detail { border-top: 1px solid var(--line); }
+.national-compact-detail:last-child { border-bottom: 1px solid var(--line); }
+.national-compact-detail summary { padding: 15px 0; cursor: pointer; color: var(--text-strong); font-weight: 650; }
+.national-compact-detail-body { padding: 0 0 16px; color: var(--text-body); font-size: 14px; line-height: 1.7; }
+.national-compact-detail-body h3 { margin: 12px 0 6px; font-size: 15px; }
+.national-compact-detail-body ul { margin: 6px 0 12px; padding-left: 22px; }
+.national-compact-detail-body p { margin: 6px 0 12px; }
+@media (max-width: 600px) {
+  .national-compact { padding-top: 26px; }
+  .national-compact-heading { align-items: start; flex-direction: column; gap: 6px; }
+  .national-compact-row { grid-template-columns: 65px 1fr 1fr; gap: 8px; }
+  .national-compact-links { grid-column: 2 / -1; }
+  .national-compact-links:empty { display: none; }
+}

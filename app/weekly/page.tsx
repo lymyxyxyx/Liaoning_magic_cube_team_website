@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { cookies } from "next/headers";
 import { listWeeklyMeetEventConfigs, listWeeklyMeetOptions } from "@/lib/weekly-entry-store";
@@ -9,6 +10,13 @@ import { WeeklyHistoryMenu } from "@/components/weekly-history-menu";
 import { WeeklyInlineAdminLogin } from "@/components/weekly-inline-admin-login";
 import Link from "next/link";
 import { isWeeklyMeetCurrent } from "@/lib/weekly-meet-status";
+
+export const metadata: Metadata = {
+  title: "辽宁线上周赛",
+  description: "辽宁线上周赛：本周赛程、成绩录入与查询、历届成绩总榜与等级标准。",
+  alternates: { canonical: "/weekly" },
+  openGraph: { type: "website", url: "/weekly", title: "辽宁线上周赛" }
+};
 
 export const dynamic = "force-dynamic";
 

@@ -46,7 +46,6 @@ app_dir="/opt/ln-cubing/app"
 ssh_args=()
 if [[ -n "${DEPLOY_SSH_KEY:-}" ]]; then
   ssh_args=(-i "$DEPLOY_SSH_KEY" -o IdentitiesOnly=yes)
-  export GIT_SSH_COMMAND="ssh -i $DEPLOY_SSH_KEY -o IdentitiesOnly=yes"
 fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
@@ -67,7 +66,11 @@ echo "[deploy] Migrations: ${migration_mode}"
 # worktree is changed. The server-side check below catches a stale or
 # misconfigured receive target instead of silently rebuilding old code.
 git push origin "${branch}"
-git push aliyun "${branch}"
+if [[ -n "${DEPLOY_SSH_KEY:-}" ]]; then
+  GIT_SSH_COMMAND="ssh -i $DEPLOY_SSH_KEY -o IdentitiesOnly=yes" git push aliyun "${branch}"
+else
+  git push aliyun "${branch}"
+fi
 
 ssh "${ssh_args[@]}" "$server" bash -s -- "$app_dir" "$branch" "$target_commit" "$backup_mode" "$smoke_mode" "$migration_mode" <<'REMOTE'
 set -euo pipefail

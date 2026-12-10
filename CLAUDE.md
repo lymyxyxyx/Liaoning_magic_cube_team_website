@@ -35,7 +35,7 @@ scripts/deploy_aliyun.sh
 
 ## Architecture
 
-This is a **Next.js 14 App Router** site for the Liaoning Rubik's Cube team. Data comes from three distinct sources that must not be confused:
+This is a **Next.js 16 App Router** site for the Liaoning Rubik's Cube team. Data comes from three distinct sources that must not be confused:
 
 ### 1. Static TypeScript data (source of truth for team members and competitions)
 
@@ -60,9 +60,17 @@ This is a **Next.js 14 App Router** site for the Liaoning Rubik's Cube team. Dat
 - `/rankings` — Queries PostgreSQL WCA sync tables via a Next.js API route. Shows official WCA rankings filtered by country/event/type.
 - `/liaoning-rankings` — Queries PostgreSQL WCA sync tables joined with local province mappings. Shows Liaoning-specific rankings.
 
-### Auth / middleware
+### Auth / proxy
 
-`middleware.ts` guards `/admin/*`, `/api/account-books`, `/api/local-profiles` (non-GET), and `/api/admin/*` using a session cookie (`liaoning_admin_session`). The admin area redirects `www.lncubing.com/admin` to the canonical domain.
+Next 16 uses `proxy.ts` at the repo root (this is the successor to `middleware.ts`; there is no `middleware.ts` file). It guards `/admin/*`, `/weekly/:path*`, `/api/account-books`, `/api/local-profiles` (non-GET), `/api/commercial-teams` (non-GET), and `/api/admin/*` using session cookies (`liaoning_admin_session`, weekly admin session). The admin area redirects `www.lncubing.com/admin` to the canonical domain.
+
+### Styling
+
+Pure CSS (no Tailwind / UI kit). The former 13k-line `app/globals.css` is split into `app/styles/01-…10-….css`, imported **in order** by `app/layout.tsx` — import order is cascade order, and concatenating the files in sequence reproduces the original file byte-for-byte. Keep each rule in its existing file and never reorder the imports; put new styles in the matching domain file.
+
+### Navigation
+
+`lib/nav.ts` is the single source of truth for site navigation: the desktop/mobile header (`components/site-header.tsx`), the footer (`app/layout.tsx`), and `app/sitemap.ts` all derive from it. Add or restructure page entries there, not in the components.
 
 ## Files not committed to git
 

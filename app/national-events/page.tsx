@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { CalendarDays, ClipboardList, MapPin, ShieldCheck, Trophy, UsersRound } from "lucide-react";
-import { PageHero } from "@/components/page-hero";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "2026 国赛专题",
+  description: "2026 年中国魔方运动巡回赛暨段级位积分赛专题：分站赛赛程、资格赛名单、总决赛晋级与辽宁选手成绩。",
+  alternates: { canonical: "/national-events" },
+  openGraph: { type: "website", url: "/national-events", title: "2026 国赛专题" }
+};
 
 const tourStops = [
   {
     name: "第一站",
     date: "4月18日-19日",
-    city: "江苏盐城",
+    city: "江苏东台",
     type: "分站赛",
     status: "已完成",
     qualifierHref: "/national-events/qualifiers",
@@ -20,11 +26,9 @@ const tourStops = [
     status: "已完成",
     resultHref: "/national-events/results?station=second"
   },
-  { name: "第三站", date: "6月13日-14日", city: "浙江丽水", type: "分站赛" },
-  { name: "第四站", date: "6月27日-28日", city: "安徽天长", type: "分站赛" },
-  { name: "第五站", date: "7月25日-26日", city: "陕西富平", type: "分站赛" },
-  { name: "第六站", date: "9月12日-13日", city: "福建莆田", type: "分站赛" },
-  { name: "第七站", date: "10月31日-11月1日", city: "湖北随州", type: "分站赛" },
+  { name: "第三站", date: "6月13日-14日", city: "浙江遂昌", type: "分站赛" },
+  { name: "第四站", date: "7月25日-26日", city: "陕西富平", type: "分站赛" },
+  { name: "第五站", date: "10月31日-11月1日", city: "湖北随州", type: "分站赛" },
   { name: "总决赛", date: "12月5日-6日", city: "北京", type: "总决赛", status: "已完成", resultHref: "/national-events/finals" }
 ];
 
@@ -63,179 +67,57 @@ const competitionRules = [
 
 export default function NationalEventsPage() {
   return (
-    <>
-      <PageHero
-        label="国赛专题"
-        title="2026年中国魔方运动巡回赛暨段级位积分赛"
-        actions={
-          <>
-            <Link className="button primary" href="/national-events/finals">总决赛成绩与赛程</Link>
-            <Link className="button" href="https://www.mindsports.org.cn" target="_blank">中国智力运动网</Link>
-          </>
-        }
-      >
-        2026年巡回赛暨段级位积分赛由7场分站赛与1场总决赛组成，本站先整理竞赛总规程摘要、最新赛历、项目组别、参赛办法与奖励规则，后续可继续补充各站通知和辽宁选手参赛记录。
-      </PageHero>
-
-      <section className="container section national-topic-section">
-        <div className="national-overview">
-          <div>
-            <span className="eyebrow">竞赛总规程摘要</span>
-            <h2>7站分站赛 + 1场总决赛</h2>
-            <p>
-              主办单位为国家体育总局棋牌运动管理中心、中国魔方运动工作委员会；承办单位为各地体育相关主管部门。
-            </p>
-          </div>
-          <div className="national-stat-row">
-            <div className="stat">
-              <strong>7</strong>
-              <span>分站赛</span>
-            </div>
-            <div className="stat">
-              <strong>1</strong>
-              <span>总决赛</span>
-            </div>
-            <div className="stat">
-              <strong>2026</strong>
-              <span>赛季</span>
-            </div>
-          </div>
+    <div className="container national-compact">
+      <header className="national-compact-header">
+        <span className="eyebrow">棋牌国赛专题 · 2026</span>
+        <h1>中国魔方运动巡回赛暨段级位积分赛</h1>
+        <p>2026 赛季设 5 站分站赛和北京总决赛。这里汇集赛事日程、已整理的成绩及竞赛规程摘要。</p>
+        <div className="national-compact-actions">
+          <Link className="button primary" href="/national-events/finals">总决赛成绩与赛程</Link>
+          <Link className="button" href="/national-events/results">分站赛成绩</Link>
+          <a href="https://www.mindsports.org.cn" target="_blank" rel="noreferrer">中国智力运动网 ↗</a>
         </div>
+      </header>
 
-        <section className="national-block">
-          <div className="section-header">
-            <div>
-              <span className="eyebrow">赛历</span>
-              <h2>巡回赛站点</h2>
-            </div>
-          </div>
-          <div className="national-stop-grid">
-            {tourStops.map((stop) => (
-              <div className={`national-stop ${stop.type === "总决赛" ? "final" : ""}`} key={stop.name}>
-                <strong>{stop.name}</strong>
-                <span>{stop.type}</span>
-                <p>
-                  <CalendarDays size={15} />
-                  {stop.date}
-                </p>
-                <p>
-                  <MapPin size={15} />
-                  {stop.city}
-                </p>
-                {stop.status ? <span className="national-stop-status">{stop.status}</span> : null}
-                {stop.qualifierHref || stop.resultHref ? (
-                  <div className="national-stop-actions">
-                    {stop.qualifierHref ? (
-                      <Link className="national-stop-link active" href={stop.qualifierHref}>
-                        查看晋级名单
-                      </Link>
-                    ) : null}
-                    {stop.resultHref ? (
-                      <a className="national-stop-link active" href={stop.resultHref}>
-                        查看全部成绩
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
+      <section className="national-compact-section" aria-labelledby="tour-heading">
+        <div className="national-compact-heading"><div><span className="eyebrow">2026 赛季</span><h2 id="tour-heading">赛事日程与成绩</h2></div><span>5 站分站赛 · 1 场总决赛</span></div>
+        <div className="national-compact-list">
+          {tourStops.map((stop) => (
+            <div className="national-compact-row" key={stop.name}>
+              <strong>{stop.name}</strong><span>{stop.date}</span><span>{stop.city}</span>
+              <div className="national-compact-links">
+                {stop.qualifierHref ? <Link href={stop.qualifierHref}>晋级名单 →</Link> : null}
+                {stop.resultHref ? <Link href={stop.resultHref}>{stop.type === "总决赛" ? "总决赛详情" : "比赛成绩"} →</Link> : null}
               </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="national-layout">
-          <div className="national-info-block">
-            <div className="national-block-title">
-              <ClipboardList size={20} />
-              <h2>竞赛项目</h2>
             </div>
-            <h3>个人单项赛</h3>
-            <ul>
-              {individualGroups.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <h3>个人全能赛</h3>
-            <p>枫叶魔方 + 金字塔魔方 + 二阶魔方 + 三阶魔方 + 镜面魔方，设男子组和女子组，限时300秒。</p>
-            <h3>团体接力赛</h3>
-            <p>枫叶魔方 → 金字塔魔方 → 二阶魔方 → 三阶魔方 → 镜面魔方，设男子组、女子组、混合组，限时300秒。</p>
-          </div>
-
-          <div className="national-info-block">
-            <div className="national-block-title">
-              <UsersRound size={20} />
-              <h2>参赛办法</h2>
-            </div>
-            <h3>年龄组别</h3>
-            <ul>
-              {ageGroups.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <h3>报名要求</h3>
-            <ul>
-              {registrationRules.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="national-note-band">
-          <div>
-            <h2>各站补充通知</h2>
-            <p>前两站比赛已完成，后续赛事信息以各站补充通知为准。</p>
-          </div>
-          <ul>
-            <li>2026年中国魔方运动巡回赛暨段级位积分赛（浙江丽水站）于6月13日-14日在浙江丽水举办。</li>
-            <li>2026年中国魔方运动巡回赛暨段级位积分赛（安徽天长站）将于6月27日-28日举办，为做好赛事组织筹备工作，现将有关事宜补充通知如下。</li>
-          </ul>
-        </section>
-
-        <section className="national-layout">
-          <div className="national-info-block">
-            <div className="national-block-title">
-              <ShieldCheck size={20} />
-              <h2>竞赛办法</h2>
-            </div>
-            <ul>
-              {competitionRules.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p>
-              除三阶盲拧、团体接力赛无观察时间外，其余项目观察时间上限15秒。比赛按照每次或每轮最终成绩排名，时间短者为获胜方。
-            </p>
-          </div>
-
-          <div className="national-info-block">
-            <div className="national-block-title">
-              <Trophy size={20} />
-              <h2>录取名次与奖励</h2>
-            </div>
-            <ul>
-              <li>分站赛各赛各组别录取前6名（队），颁发获奖证书和纪念魔方，并取得总决赛晋级资格。</li>
-              <li>总决赛各赛各组别录取前3名，颁发奖牌、获奖证书和纪念魔方。</li>
-              <li>个人全能赛第二阶段冠亚季军奖金分别为3万元、1万元、0.5万元，4-8名颁发获奖证书。</li>
-              <li>团体接力赛各组别冠军获得1.5万元奖金。</li>
-              <li>总决赛破2025年巡回赛总决赛全国纪录者可获得纪录证书和5000元奖金。</li>
-            </ul>
-          </div>
-        </section>
-
-        <section className="national-note-band">
-          <div>
-            <h2>报名、报到与材料</h2>
-            <p>
-              基础费用200元/人；个人单项赛20元/项，个人全能赛40元/人，团体接力赛50元/队。报名需通过中国智力运动网进行，并按各站补充通知提交盖章报名表。
-            </p>
-          </div>
-          <ul>
-            <li>本人第二代居民身份证或户口本复印件。</li>
-            <li>选手签字的自愿参赛承诺书，未满十八周岁需监护人签字。</li>
-            <li>人身意外伤害险保单复印件或扫描件。</li>
-          </ul>
-        </section>
+          ))}
+        </div>
+        <p className="national-compact-caption">赛程依据赛后报道整理；仅列出本站已整理的成绩入口。 <a href="https://www.sport.gov.cn/n20001280/n20067662/n20067613/c30219384/content.html" target="_blank" rel="noreferrer">查看国家体育总局报道 ↗</a></p>
       </section>
-    </>
+
+      <section className="national-compact-section" aria-labelledby="rules-heading">
+        <div className="national-compact-heading"><div><span className="eyebrow">2026 竞赛总规程摘要</span><h2 id="rules-heading">项目与参赛规则</h2></div></div>
+        <p className="national-compact-intro">主办单位：国家体育总局棋牌运动管理中心、中国魔方运动工作委员会。以下为 2026 年规程摘要，具体以官方通知为准。</p>
+        <details className="national-compact-detail"><summary>竞赛项目与年龄组别</summary><div className="national-compact-detail-body">
+          <h3>个人单项赛</h3><ul>{individualGroups.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h3>个人全能赛</h3><p>枫叶、金字塔、二阶、三阶、镜面魔方，设男子组和女子组，限时 300 秒。</p>
+          <h3>团体接力赛</h3><p>枫叶、金字塔、二阶、三阶、镜面魔方依次接力，设男子组、女子组和混合组，限时 300 秒。</p>
+          <h3>年龄组别</h3><ul>{ageGroups.map((item) => <li key={item}>{item}</li>)}</ul>
+        </div></details>
+        <details className="national-compact-detail"><summary>报名要求与竞赛办法</summary><div className="national-compact-detail-body">
+          <h3>报名要求</h3><ul>{registrationRules.map((item) => <li key={item}>{item}</li>)}</ul>
+          <h3>竞赛办法</h3><ul>{competitionRules.map((item) => <li key={item}>{item}</li>)}</ul>
+          <p>除三阶盲拧、团体接力赛无观察时间外，其余项目观察时间上限 15 秒。</p>
+          <h3>报名费用与材料</h3><p>基础费用 200 元/人；个人单项赛 20 元/项、个人全能赛 40 元/人、团体接力赛 50 元/队。报名材料包括身份证明、参赛承诺书和意外伤害险保单，具体要求以各站通知为准。</p>
+        </div></details>
+        <details className="national-compact-detail"><summary>录取名次与奖励</summary><div className="national-compact-detail-body"><ul>
+          <li>分站赛各赛各组别录取前 6 名（队），颁发获奖证书和纪念魔方，并取得总决赛晋级资格。</li>
+          <li>总决赛各赛各组别录取前 3 名，颁发奖牌、获奖证书和纪念魔方。</li>
+          <li>个人全能赛第二阶段冠亚季军奖金分别为 3 万元、1 万元、0.5 万元，4–8 名颁发获奖证书。</li>
+          <li>团体接力赛各组别冠军获得 1.5 万元奖金。</li>
+          <li>总决赛打破 2025 年巡回赛总决赛全国纪录者可获得纪录证书和 5000 元奖金。</li>
+        </ul></div></details>
+      </section>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { FinalsClient } from "./finals-client";
+import { FinalsParticipants } from "./participants";
 import styles from "./finals.module.css";
 
 export const metadata: Metadata = { title: "2026 国赛总决赛成绩与赛程" };
@@ -25,6 +26,23 @@ export default function NationalFinalsPage() {
       >
         北京 · 12 月 5–6 日比赛 · 12 月 4 日报到
       </PageHero>
+      <section className={`container ${styles.summary}`} aria-labelledby="finals-summary-heading">
+        <h2 id="finals-summary-heading">辽宁代表队成绩统计</h2>
+        <p>两天成绩按项目及名次统计，团体按队伍计数。</p>
+        <div className={styles.summaryScroll}>
+          <table className={styles.summaryTable}>
+            <thead><tr><th scope="col">项目</th><th scope="col">第 1 名</th><th scope="col">第 2 名</th><th scope="col">第 3 名</th><th scope="col">第 4–8 名</th><th scope="col">合计</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">个人单项</th><td>8</td><td>10</td><td>3</td><td>25</td><td>46</td></tr>
+              <tr><th scope="row">个人全能第一阶段</th><td>3</td><td>1</td><td>2</td><td>6</td><td>12</td></tr>
+              <tr><th scope="row">个人全能第二阶段</th><td>0</td><td>0</td><td>0</td><td>3</td><td>3</td></tr>
+              <tr><th scope="row">团体决赛</th><td>0</td><td>2</td><td>1</td><td>1</td><td>4</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">合计</th><td>11</td><td>13</td><td>6</td><td>35</td><td>65</td></tr></tfoot>
+          </table>
+        </div>
+        <p className={styles.summaryNote}>个人全能第一、第二阶段分别计数；男团第四名按补充信息计入，原始公告仅列出前三名。</p>
+      </section>
       <section className={`container ${styles.gallery}`} aria-labelledby="finals-gallery-heading">
         <div className={styles.galleryHeader}>
           <h2 id="finals-gallery-heading">赛场照片</h2>
@@ -47,6 +65,7 @@ export default function NationalFinalsPage() {
           })}
         </ul>
       </section>
+      <FinalsParticipants />
       <FinalsClient />
     </>
   );

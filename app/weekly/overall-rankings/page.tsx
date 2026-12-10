@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { isWeeklyCompetitionEnabled } from "@/lib/weekly-feature";
 import { formatCountResult, formatResult, secondsToResultValue } from "@/lib/weekly-result-utils";
 import { listWeeklyOverallResultEvents, listWeeklyOverallResults, WEEKLY_OVERALL_RESULTS_START } from "@/lib/weekly-overall-results";
+
+export const metadata: Metadata = {
+  title: "周赛成绩总榜",
+  description: "辽宁线上周赛历届成绩总榜：按项目统计的选手最佳成绩汇总。",
+  alternates: { canonical: "/weekly/overall-rankings" },
+  openGraph: { type: "website", url: "/weekly/overall-rankings", title: "周赛成绩总榜" }
+};
 
 export const dynamic = "force-dynamic";
 

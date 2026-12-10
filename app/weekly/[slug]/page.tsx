@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { ArrowLeft } from "lucide-react";
@@ -48,6 +49,22 @@ function eventAnchorId(event: WeeklyEvent) {
 function weeklyGradeFor(eventCode: string | undefined, averageSeconds: number) {
   const average = typeof averageSeconds === "number" && averageSeconds >= 0 ? Math.round(averageSeconds * 100) : "DNF";
   return getShenyangAssociationGrade(eventCode || "", average);
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const meet = await getWeeklyMeetBySlug(slug);
+  if (!meet) {
+    // 未公开场次（或不存在）：不声明 canonical，避免向搜索引擎暴露私有 URL。
+    return { title: "周赛详情", robots: { index: false } };
+  }
+  const title = meet.title;
+  return {
+    title,
+    description: `${meet.event} 第${meet.weekNumber}周成绩：${title}。`,
+    alternates: { canonical: `/weekly/${slug}` },
+    openGraph: { type: "article", url: `/weekly/${slug}`, title }
+  };
 }
 
 export default async function WeeklyDetailPage({ params }: { params: Promise<{ slug: string }> }) {

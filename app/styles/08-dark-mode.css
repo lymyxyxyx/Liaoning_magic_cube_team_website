@@ -1,0 +1,213 @@
+/* ── Dark mode structural overrides ── */
+@media (prefers-color-scheme: dark) {
+  .page-hero {
+    background: var(--surface);
+  }
+
+  .ranking-toggle,
+  .competition-filter-toggle {
+    background: var(--surface);
+  }
+
+  .ranking-toggle button,
+  .competition-filter-toggle button {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .ranking-toggle button.active,
+  .competition-filter-toggle button.active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .competition-filter-row,
+  .competition-list-count {
+    background: var(--surface);
+  }
+
+  .competition-pagination {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+
+  .competition-pagination button,
+  .wca-pagination button {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .competition-list-table tbody tr {
+    background: var(--surface);
+  }
+
+  .competition-list-table tbody tr:hover,
+  .result-table tbody tr:hover {
+    background: var(--soft);
+  }
+
+  .liaoning-record-gender-tabs {
+    background: var(--surface);
+  }
+
+  .liaoning-record-gender-tabs a {
+    color: var(--ink);
+  }
+
+  .mobile-nav > summary {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .mobile-nav-panel {
+    background: var(--surface);
+  }
+
+  .mobile-nav-panel > a,
+  .mobile-nav-close,
+  .mobile-nav-group > summary,
+  .mobile-nav-group a {
+    color: var(--ink);
+  }
+
+  .mobile-nav-close {
+    background: var(--soft);
+  }
+
+  /* Mobile card-view tables */
+  .result-table tbody,
+  .competition-list-table tbody,
+  .judges-table tbody,
+  .national-result-table tbody,
+  .national-all-around-table tbody,
+  .national-relay-table tbody,
+  .liaoning-records-table tbody {
+    background: var(--page-bg);
+  }
+
+  .result-table tr,
+  .competition-list-table tr,
+  .judges-table tr,
+  .national-result-table tr,
+  .national-all-around-table tr,
+  .national-relay-table tr,
+  .liaoning-records-table tr,
+  .admin-local-table .result-table tr {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+
+  /* WCA rankings */
+  .wca-page-meta span,
+  .wca-search-chip {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .wca-region-field button,
+  .wca-select-field select {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .wca-region-field,
+  .wca-select-field span,
+  .wca-control-label {
+    color: var(--ink);
+  }
+
+  /* National results */
+  .national-result-index {
+    background: var(--surface);
+  }
+
+  .national-result-index-section {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+
+  .national-qualifier-event summary,
+  .result-stat-card {
+    background: var(--soft);
+  }
+
+  .national-results-loading {
+    background: var(--surface);
+  }
+
+  .national-note-band,
+  .national-stop {
+    background: var(--soft);
+  }
+
+  .national-stop.final {
+    background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+    border-color: var(--line);
+  }
+
+  /* Provincial */
+  .provincial-info-card,
+  .provincial-result-group {
+    background: var(--surface);
+  }
+
+  /* Weekly */
+  .weekly-list-item.pending {
+    background: var(--soft);
+  }
+
+  .weekly-age-note,
+  .weekly-join {
+    background: var(--soft);
+    border-color: var(--line);
+  }
+
+  .wca-state {
+    background: var(--soft);
+  }
+
+  .judges-notice,
+  .judges-level-guide {
+    background: var(--soft);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  /* Admin */
+  .account-history-item,
+  .admin-feedback-item {
+    background: var(--surface);
+  }
+
+  .admin-login-input-wrap {
+    background: var(--surface);
+  }
+
+  .admin-profile-filters button,
+  .city-quick-picks button {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .local-contact-box input,
+  .local-contact-box select {
+    background: var(--surface);
+  }
+
+  /* Podium highlights */
+  .podium-1 {
+    background: color-mix(in srgb, var(--gold) 10%, var(--surface));
+    border-color: color-mix(in srgb, var(--gold) 40%, var(--line));
+  }
+
+  .provincial-result-table .podium-row {
+    background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  }
+
+  /* Hero band in dark mode */
+  .hero-band {
+    background: linear-gradient(160deg, #0a1220 0%, #122041 100%);
+  }
+}

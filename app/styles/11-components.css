@@ -1,0 +1,55 @@
+/* ─────────────────────────────────────────────────────────────
+   组件基元样式（components/ui/*）
+   新增基元样式放这里；仅用 CSS 变量以自动适配暗色模式。
+   ───────────────────────────────────────────────────────────── */
+
+/* 按钮小号变体（TableFrame 工具条、行内操作用） */
+.button--sm {
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 12px;
+}
+
+/* 卡片表面：细边框 + 轻投影 + 10px 圆角 */
+.ui-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  padding: 18px 20px;
+}
+
+.ui-card--flush {
+  padding: 0;
+}
+
+.ui-card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ui-card--link:hover {
+  border-color: var(--blue);
+}
+
+.ui-card-heading {
+  display: grid;
+  gap: 6px;
+}
+
+.ui-card-heading strong {
+  font-size: 16px;
+  color: var(--text-strong);
+}
+
+/* 表格滚动框架：全站统一的表格外框（原 6 种 *-table-wrap 的规范替代） */
+.ui-table {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}

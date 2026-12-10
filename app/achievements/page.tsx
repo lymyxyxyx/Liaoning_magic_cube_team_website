@@ -1,7 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { AchievementBadge } from "@/components/cards";
 import { PageHero } from "@/components/page-hero";
 import { achievements, getAchievementCompetition, getAchievementPerson, getCompetitionDisplayName } from "@/lib/data";
+
+export const metadata: Metadata = {
+  title: "荣誉档案",
+  description: "辽宁魔方选手与团队的世界纪录、全国冠军、赛事冠军、优秀裁判员与重要贡献荣誉档案。",
+  alternates: { canonical: "/achievements" },
+  openGraph: { type: "website", url: "/achievements", title: "荣誉档案" }
+};
 
 export default function AchievementsPage() {
   return (
