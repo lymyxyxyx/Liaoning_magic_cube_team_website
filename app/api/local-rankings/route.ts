@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import initialCompetitionNames from "@/data/cubing-wca-competition-names.json";
 import { wcaRankingCacheHeaders } from "@/lib/http-cache";
 import { readLocalProfiles } from "@/lib/local-profile-store";
 import { getPostgresPool } from "@/lib/postgres";
@@ -338,6 +341,17 @@ export async function GET(request: NextRequest) {
     wcaIds
   });
 
+  let competitionNames: Record<string, string> = initialCompetitionNames;
+  try {
+    const dataRoot = process.env.WCA_DATA_ROOT || (process.cwd() === "/app" ? "/app/data" : "/opt/ln-cubing/data");
+    const updatedNames: unknown = JSON.parse(await readFile(path.join(dataRoot, "cubing-wca-competition-names.json"), "utf8"));
+    if (updatedNames && typeof updatedNames === "object" && !Array.isArray(updatedNames)) {
+      competitionNames = { ...initialCompetitionNames, ...updatedNames };
+    }
+  } catch {
+    // Use the bundled names until a synchronized file is available.
+  }
+
   const rows = rawRows.slice(0, pageSize).map((row, index) => {
     const profile = localInfo.get(row.wcaId);
     const previous = previousRanks.get(row.wcaId);
@@ -360,9 +374,12 @@ export async function GET(request: NextRequest) {
           : [],
       competitionId: row.competitionId || "",
       competitionName: row.competitionName || "",
+      competitionNameZh: row.competitionId && typeof competitionNames[row.competitionId] === "string"
+        ? competitionNames[row.competitionId]
+        : "",
       date: row.date || "",
       province: profile?.province || province,
-      city: profile?.city || city
+      city: profile?.city ?? city
     };
   });
 

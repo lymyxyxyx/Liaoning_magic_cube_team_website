@@ -38,6 +38,7 @@ type LocalRankingRow = {
   resultDetails: string[];
   competitionId: string;
   competitionName: string;
+  competitionNameZh?: string;
   date: string;
   province: string;
   city: string;
@@ -632,7 +633,7 @@ export function LiaoningRankingsClient() {
                             >
                               <WcaFlag country={row.country} iso2={row.countryIso2} />
                               <span>
-                                {getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) ||
+                                {row.competitionNameZh || getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) ||
                                   row.competitionName}
                               </span>
                               <ExternalLink size={14} />
@@ -684,7 +685,7 @@ export function LiaoningRankingsClient() {
                     <div className="local-ranking-detail-wide"><dt>赛事</dt><dd>{row.competitionId ? (
                       <Link className="table-person-link ranking-competition-link" href={`https://www.worldcubeassociation.org/competitions/${row.competitionId}`}>
                         <WcaFlag country={row.country} iso2={row.countryIso2} />
-                        <span>{getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) || row.competitionName}</span>
+                        <span>{row.competitionNameZh || getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) || row.competitionName}</span>
                         <ExternalLink size={14} />
                       </Link>
                     ) : "未匹配比赛"}</dd></div>
