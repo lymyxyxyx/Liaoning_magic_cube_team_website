@@ -38,7 +38,10 @@ const wcaEventChineseNames: Record<string, string> = {
   "333ni": "三阶魔方（无检查）"
 };
 
+export function getWcaEventNameZh(id: string, fallback: string) {
+  return wcaEventChineseNames[id] || fallback;
+}
+
 export function formatWcaEventName(id: string, englishName: string) {
-  const chinese = wcaEventChineseNames[id] || englishName;
-  return `${englishName}（${chinese}）`;
+  return `${englishName}（${getWcaEventNameZh(id, englishName)}）`;
 }

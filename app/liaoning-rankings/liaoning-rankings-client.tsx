@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHero } from "@/components/page-hero";
 import { WcaFlag } from "@/components/wca-flag";
 import { getCubingCompetitionNameZhByWcaId } from "@/lib/cubing-competition-name";
-import { formatWcaExportDate, formatRankCell, formatWcaEventName } from "@/lib/format";
+import { formatWcaExportDate, formatRankCell, formatWcaEventName, getWcaEventNameZh } from "@/lib/format";
 
 type RankingMode = "single" | "average";
 type Gender = "all" | "m" | "f";
@@ -455,7 +455,7 @@ export function LiaoningRankingsClient() {
                 <select value={event} onChange={(changeEvent) => updateFilter({ event: changeEvent.target.value })}>
                   {events.map((item) => (
                     <option value={item.id} key={item.id}>
-                      {formatWcaEventName(item.id, item.name)}
+                      {getWcaEventNameZh(item.id, item.name)}
                     </option>
                   ))}
                 </select>

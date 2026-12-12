@@ -82,6 +82,16 @@
     font-size: 14px;
   }
 
+  .local-rankings-section .ranking-results-section .section-header h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .local-rankings-section .ranking-results-section .section-header h2 small {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
   .local-rankings-section .local-ranking-desktop-table {
     display: none;
   }
