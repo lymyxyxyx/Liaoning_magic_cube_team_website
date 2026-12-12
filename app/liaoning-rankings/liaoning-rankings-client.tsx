@@ -658,44 +658,6 @@ export function LiaoningRankingsClient() {
             </table>
           </div>
 
-          <div className="local-ranking-mobile-list">
-            {isLoading ? <p className="local-ranking-list-state">加载中...</p> : null}
-            {!isLoading && visibleRows.length === 0 ? (
-              <p className="local-ranking-list-state">{selectedPlayer ? "该选手在当前项目与筛选条件下暂无排名。" : "当前筛选没有辽宁本地排名数据。"}</p>
-            ) : null}
-            {!isLoading && visibleRows.map((row) => (
-              <details className="local-ranking-mobile-row" key={`${scope}-${mode}-${event}-${row.wcaId}`}>
-                <summary aria-label={`${row.name}，第 ${row.rank} 名，成绩 ${row.result}，查看成绩详情`}>
-                  <span className="local-ranking-mobile-rank">{row.rank}</span>
-                  <span className="local-ranking-mobile-name">{row.name}<small>{row.city || "城市待确认"} · {row.wcaId}</small></span>
-                  <strong className="local-ranking-mobile-score">{row.result}</strong>
-                  <ChevronRight className="local-ranking-mobile-chevron" size={18} aria-hidden="true" />
-                </summary>
-                <div className="local-ranking-mobile-details">
-                  <Link className="table-person-link" href={`/person/${row.wcaId}`}>查看选手档案 →</Link>
-                  <dl>
-                    <div><dt>全国排名</dt><dd>{row.officialRank}</dd></div>
-                    <div><dt>世界排名</dt><dd>{row.worldRank}</dd></div>
-                    {showGenderRankColumns ? <>
-                      <div><dt>{genderRankLabel}{scopeLabels[scope]}</dt><dd>{formatRankCell(row.genderLocalRank)}</dd></div>
-                      <div><dt>{genderRankLabel}全国排名</dt><dd>{formatRankCell(row.genderOfficialRank)}</dd></div>
-                      <div><dt>{genderRankLabel}世界排名</dt><dd>{formatRankCell(row.genderWorldRank)}</dd></div>
-                    </> : null}
-                    <div><dt>性别</dt><dd>{row.gender === "m" ? "男" : row.gender === "f" ? "女" : "-"}</dd></div>
-                    <div className="local-ranking-detail-wide"><dt>赛事</dt><dd>{row.competitionId ? (
-                      <Link className="table-person-link ranking-competition-link" href={`https://www.worldcubeassociation.org/competitions/${row.competitionId}`}>
-                        <WcaFlag country={row.country} iso2={row.countryIso2} />
-                        <span>{row.competitionNameZh || getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) || row.competitionName}</span>
-                        <ExternalLink size={14} />
-                      </Link>
-                    ) : "未匹配比赛"}</dd></div>
-                    {showAverageDetailsColumn ? <div className="local-ranking-detail-wide"><dt>平均明细</dt><dd>{row.resultDetails?.length ? row.resultDetails.join(" / ") : "-"}</dd></div> : null}
-                  </dl>
-                </div>
-              </details>
-            ))}
-          </div>
-
           <div className="wca-pagination" hidden={Boolean(selectedPlayer)}>
             <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>
               <ChevronLeft size={18} />

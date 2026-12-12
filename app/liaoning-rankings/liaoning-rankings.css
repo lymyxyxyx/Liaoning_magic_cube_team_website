@@ -51,8 +51,13 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.local-ranking-mobile-list {
-  display: none;
+/* 窄屏下首列被压到 34px，放不列表头「省排名 / 市排名」，这里放宽到与内容一致。 */
+@media (max-width: 900px) {
+  .local-rankings-section table.local-ranking-results-table th:first-child,
+  .local-rankings-section table.local-ranking-results-table td:first-child {
+    width: 48px;
+    min-width: 48px;
+  }
 }
 
 .local-ranking-results-table .score-strong,
@@ -92,106 +97,16 @@
     white-space: nowrap;
   }
 
+  /* 手机端不再折叠成卡片，直接展示与电脑一致的排名表格，横向滑动查看全部列。 */
   .local-rankings-section .local-ranking-desktop-table {
-    display: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
   }
 
-  .local-ranking-mobile-list {
-    display: block;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
-  }
-
-  .local-ranking-mobile-row + .local-ranking-mobile-row {
-    border-top: 1px solid var(--line);
-  }
-
-  .local-ranking-mobile-row > summary {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto 18px;
-    align-items: center;
-    gap: 9px;
-    min-height: 66px;
-    padding: 10px 12px;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .local-ranking-mobile-row > summary::-webkit-details-marker,
   .local-ranking-more-filters > summary::-webkit-details-marker {
     display: none;
-  }
-
-  .local-ranking-mobile-rank,
-  .local-ranking-mobile-score {
-    color: var(--blue-deep);
-    font-weight: 750;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .local-ranking-mobile-score {
-    font-size: 17px;
-    text-align: right;
-  }
-
-  .local-ranking-mobile-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .local-ranking-mobile-name small {
-    display: block;
-    margin-top: 3px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 500;
-  }
-
-  .local-ranking-mobile-chevron {
-    color: var(--muted);
-    transition: transform .15s ease;
-  }
-
-  .local-ranking-mobile-row[open] .local-ranking-mobile-chevron {
-    transform: rotate(90deg);
-  }
-
-  .local-ranking-mobile-details {
-    padding: 0 14px 14px 51px;
-    overflow-wrap: anywhere;
-    font-size: 13px;
-  }
-
-  .local-ranking-mobile-details dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 12px 0 0;
-  }
-
-  .local-ranking-mobile-details dt {
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  .local-ranking-mobile-details dd {
-    margin: 3px 0 0;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .local-ranking-detail-wide {
-    grid-column: 1 / -1;
-  }
-
-  .local-ranking-list-state {
-    margin: 0;
-    padding: 16px;
-    color: var(--muted);
-    font-size: 13px;
   }
 }
 
