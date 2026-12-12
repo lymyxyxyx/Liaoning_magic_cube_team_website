@@ -1,0 +1,201 @@
+.local-rankings-section .local-ranking-filter-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.local-ranking-primary-filters,
+.local-ranking-extra-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.local-ranking-more-filters {
+  min-width: 0;
+}
+
+.local-ranking-more-filters > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--blue-deep);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.local-ranking-more-filters > summary small {
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+}
+
+.local-ranking-more-filters[open] > summary {
+  margin-bottom: 10px;
+}
+
+.local-ranking-filter-card .local-ranking-primary-filters .ranking-field:last-child .ranking-toggle,
+.local-ranking-filter-card .local-ranking-extra-filters .ranking-field:first-child .ranking-toggle {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.local-ranking-filter-card .local-ranking-extra-filters .ranking-field:last-child .ranking-toggle {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.local-ranking-mobile-list {
+  display: none;
+}
+
+.local-ranking-results-table .score-strong,
+.local-ranking-results-table td:first-child {
+  color: var(--blue-deep);
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+@media (max-width: 760px) {
+  .local-rankings-section .local-ranking-filter-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .local-ranking-primary-filters .ranking-field select,
+  .local-ranking-extra-filters .ranking-field select,
+  .local-ranking-primary-filters .ranking-toggle,
+  .local-ranking-extra-filters .ranking-toggle {
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .local-ranking-primary-filters .ranking-toggle button,
+  .local-ranking-extra-filters .ranking-toggle button {
+    font-size: 14px;
+  }
+
+  .local-rankings-section .local-ranking-desktop-table {
+    display: none;
+  }
+
+  .local-ranking-mobile-list {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .local-ranking-mobile-row + .local-ranking-mobile-row {
+    border-top: 1px solid var(--line);
+  }
+
+  .local-ranking-mobile-row > summary {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto 18px;
+    align-items: center;
+    gap: 9px;
+    min-height: 66px;
+    padding: 10px 12px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .local-ranking-mobile-row > summary::-webkit-details-marker,
+  .local-ranking-more-filters > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .local-ranking-mobile-rank,
+  .local-ranking-mobile-score {
+    color: var(--blue-deep);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .local-ranking-mobile-score {
+    font-size: 17px;
+    text-align: right;
+  }
+
+  .local-ranking-mobile-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .local-ranking-mobile-name small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .local-ranking-mobile-chevron {
+    color: var(--muted);
+    transition: transform .15s ease;
+  }
+
+  .local-ranking-mobile-row[open] .local-ranking-mobile-chevron {
+    transform: rotate(90deg);
+  }
+
+  .local-ranking-mobile-details {
+    padding: 0 14px 14px 51px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  .local-ranking-mobile-details dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 0;
+  }
+
+  .local-ranking-mobile-details dt {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .local-ranking-mobile-details dd {
+    margin: 3px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .local-ranking-detail-wide {
+    grid-column: 1 / -1;
+  }
+
+  .local-ranking-list-state {
+    margin: 0;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 761px) {
+  .local-rankings-section .local-ranking-results-table,
+  .local-rankings-section .local-ranking-results-table.has-gender-ranks {
+    width: 100%;
+    min-width: 1040px;
+    table-layout: auto;
+  }
+
+  .local-rankings-section .local-ranking-results-table th,
+  .local-rankings-section .local-ranking-results-table td {
+    width: auto;
+    min-width: 0;
+  }
+}

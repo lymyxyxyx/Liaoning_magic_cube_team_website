@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const feedbackTypes = ["信息更正", "成绩问题", "删除/隐藏请求", "合作咨询", "页面问题", "其他"];
 
-export function AboutFeedbackForm() {
+export function AboutFeedbackForm({ profileWcaId }: { profileWcaId?: string }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [notice, setNotice] = useState("");
 
@@ -34,7 +34,9 @@ export function AboutFeedbackForm() {
         contact: formData.get("contact"),
         message,
         website: formData.get("website"),
-        pageUrl: window.location.href
+        pageUrl: profileWcaId
+          ? new URL(`/person/${profileWcaId}`, window.location.origin).href
+          : window.location.href
       })
     }).catch(() => null);
 
@@ -55,7 +57,7 @@ export function AboutFeedbackForm() {
     <form className="local-contact-box" onSubmit={handleSubmit}>
       <label className="field">
         反馈类型（选填）
-        <select name="type" defaultValue="">
+        <select name="type" defaultValue={profileWcaId ? "信息更正" : ""}>
           <option value="">请选择</option>
           {feedbackTypes.map((type) => (
             <option key={type} value={type}>
@@ -71,7 +73,7 @@ export function AboutFeedbackForm() {
         </label>
         <label className="field">
           WCA ID（选填）
-          <input name="wcaId" placeholder="如 2019XXXX01，可留空" />
+          <input name="wcaId" defaultValue={profileWcaId} placeholder="如 2019XXXX01，可留空" />
         </label>
       </div>
       <label className="field">
@@ -80,7 +82,14 @@ export function AboutFeedbackForm() {
       </label>
       <label className="field">
         反馈内容（必填）
-        <textarea name="message" minLength={4} required placeholder="请说明需要更正、隐藏、删除或补充的内容，以及对应页面或资料来源。" />
+        <textarea
+          name="message"
+          minLength={4}
+          required
+          placeholder={profileWcaId
+            ? "请说明需要更正的城市、姓名或 WCA ID，并附上可核对的资料。"
+            : "请说明需要更正、隐藏、删除或补充的内容，以及对应页面或资料来源。"}
+        />
       </label>
       <label className="feedback-honeypot" aria-hidden="true">
         网站

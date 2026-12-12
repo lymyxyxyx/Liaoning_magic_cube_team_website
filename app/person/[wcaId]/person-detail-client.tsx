@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ExternalLink, Medal, Loader2, MapPin, Globe, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatWcaResult, formatWcaAttempt } from "@/lib/wca-result-format";
@@ -193,6 +194,10 @@ export function PersonDetailClient({ wcaId }: { wcaId: string }) {
             {profile.gender === "f" && <><span className="person-detail-sep">|</span> 女</>}
             <span className="person-detail-sep">|</span>
             <Calendar size={14} /> 参赛 {profile.competitionCount} 次
+            <span className="person-detail-sep" aria-hidden="true">|</span>
+            <Link href={{ pathname: "/about", query: { wcaId: profile.wcaId }, hash: "feedback" }} prefetch={false}>
+              反馈档案错误
+            </Link>
           </div>
           {profile.careerFirst && profile.careerLast && (
             <div className="person-detail-career">

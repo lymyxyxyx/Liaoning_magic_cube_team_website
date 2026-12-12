@@ -294,38 +294,6 @@
   }
 }
 
-/* 数据总览条 */
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  padding-top: 8px;
-}
-
-.home-stat {
-  display: grid;
-  gap: 8px;
-  padding: 16px 18px;
-}
-
-.home-stat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-body);
-  font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: 0.03em;
-}
-
-.home-stat-value {
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--text-strong);
-  font-variant-numeric: tabular-nums;
-}
-
 /* 三面板 */
 .home-panels {
   display: grid;
@@ -407,28 +375,8 @@
 
 /* 响应式：4 档断点 480 / 640 / 900 */
 @media (max-width: 900px) {
-  .home-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .home-panels {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .home-stat-value {
-    font-size: 24px;
-  }
-}
-
-@media (max-width: 480px) {
-  .home-stats {
-    gap: 10px;
-  }
-
-  .home-stat {
-    padding: 12px 14px;
   }
 }
 

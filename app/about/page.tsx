@@ -27,7 +27,15 @@ const infoBlocks = [
   }
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({
+  searchParams
+}: {
+  searchParams: Promise<{ wcaId?: string | string[] }>;
+}) {
+  const { wcaId } = await searchParams;
+  const candidate = typeof wcaId === "string" ? wcaId.trim().toUpperCase() : "";
+  const profileWcaId = /^[0-9]{4}[A-Z]{4}[0-9]{2}$/.test(candidate) ? candidate : undefined;
+
   return (
     <>
       <PageHero label="关于本站" title="关于辽宁地区魔方信息查询网">
@@ -43,7 +51,7 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
-      <section className="container section">
+      <section id="feedback" className="container section" style={{ scrollMarginTop: "5.5rem" }}>
         <div className="local-eligibility-card">
           <div>
             <span className="eyebrow">Feedback</span>
@@ -60,7 +68,7 @@ export default function AboutPage() {
               复杂或紧急事项可联系管理员微信：<strong>SteveNovak1998</strong>，添加时请备注“辽宁魔方网站反馈”。
             </p>
           </div>
-          <AboutFeedbackForm />
+          <AboutFeedbackForm key={profileWcaId} profileWcaId={profileWcaId} />
         </div>
       </section>
     </>

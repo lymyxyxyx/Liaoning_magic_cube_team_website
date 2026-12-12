@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "./liaoning-rankings.css";
 import { CalendarClock, ChevronLeft, ChevronRight, ExternalLink, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHero } from "@/components/page-hero";
@@ -448,88 +449,101 @@ export function LiaoningRankingsClient() {
           </div>
 
           <div className="ranking-filter-card local-ranking-filter-card" aria-label="辽宁排名筛选">
-            <div className="ranking-field">
-              <span>榜单类型</span>
-              <div className="ranking-toggle">
-                {(["province", "city"] as Scope[]).map((item) => (
-                  <button
-                    className={scope === item ? "active" : ""}
-                    type="button"
-                    onClick={() => updateFilter({ scope: item })}
-                    key={item}
-                  >
-                    {scopeLabels[item]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <label className="ranking-field">
-              <span>省份</span>
-              <select value={province} onChange={(changeEvent) => updateFilter({ province: changeEvent.target.value })}>
-                {provinces.map((item) => (
-                  <option value={item} key={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            {scope === "city" ? (
+            <div className="local-ranking-primary-filters">
               <label className="ranking-field">
-                <span>城市</span>
-                <select value={city} onChange={(changeEvent) => updateFilter({ city: changeEvent.target.value })}>
-                  {cities.map((item) => (
-                    <option value={item} key={item}>
-                      {item}
+                <span>项目</span>
+                <select value={event} onChange={(changeEvent) => updateFilter({ event: changeEvent.target.value })}>
+                  {events.map((item) => (
+                    <option value={item.id} key={item.id}>
+                      {formatWcaEventName(item.id, item.name)}
                     </option>
                   ))}
                 </select>
               </label>
-            ) : null}
 
-            <label className="ranking-field">
-              <span>项目</span>
-              <select value={event} onChange={(changeEvent) => updateFilter({ event: changeEvent.target.value })}>
-                {events.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {formatWcaEventName(item.id, item.name)}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="ranking-field">
-              <span>还原类型</span>
-              <div className="ranking-toggle">
-                {(["single", "average"] as RankingMode[]).map((item) => (
-                  <button
-                    className={mode === item ? "active" : ""}
-                    type="button"
-                    onClick={() => updateFilter({ mode: item })}
-                    key={item}
-                  >
-                    {modeLabels[item]}
-                  </button>
-                ))}
+              <div className="ranking-field">
+                <span>还原类型</span>
+                <div className="ranking-toggle">
+                  {(["single", "average"] as RankingMode[]).map((item) => (
+                    <button
+                      className={mode === item ? "active" : ""}
+                      aria-pressed={mode === item}
+                      type="button"
+                      onClick={() => updateFilter({ mode: item })}
+                      key={item}
+                    >
+                      {modeLabels[item]}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="ranking-field">
-              <span>性别</span>
-              <div className="ranking-toggle">
-                {(["all", "m", "f"] as Gender[]).map((item) => (
-                  <button
-                    className={gender === item ? "active" : ""}
-                    type="button"
-                    onClick={() => updateFilter({ gender: item })}
-                    key={item}
-                  >
-                    {genderLabels[item]}
-                  </button>
-                ))}
-              </div>
             </div>
+            <details className="local-ranking-more-filters">
+              <summary>
+                <span>更多筛选</span>
+                <small>{scopeLabels[scope]} · {scope === "city" ? `${province} ${city}` : province} · {genderLabels[gender]}性别</small>
+              </summary>
+              <div className="local-ranking-extra-filters">
+                <div className="ranking-field">
+                  <span>榜单类型</span>
+                  <div className="ranking-toggle">
+                    {(["province", "city"] as Scope[]).map((item) => (
+                      <button
+                        className={scope === item ? "active" : ""}
+                        aria-pressed={scope === item}
+                        type="button"
+                        onClick={() => updateFilter({ scope: item })}
+                        key={item}
+                      >
+                        {scopeLabels[item]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="ranking-field">
+                  <span>省份</span>
+                  <select value={province} onChange={(changeEvent) => updateFilter({ province: changeEvent.target.value })}>
+                    {provinces.map((item) => (
+                      <option value={item} key={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {scope === "city" ? (
+                  <label className="ranking-field">
+                    <span>城市</span>
+                    <select value={city} onChange={(changeEvent) => updateFilter({ city: changeEvent.target.value })}>
+                      {cities.map((item) => (
+                        <option value={item} key={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+
+                <div className="ranking-field">
+                  <span>性别</span>
+                  <div className="ranking-toggle">
+                    {(["all", "m", "f"] as Gender[]).map((item) => (
+                      <button
+                        className={gender === item ? "active" : ""}
+                        aria-pressed={gender === item}
+                        type="button"
+                        onClick={() => updateFilter({ gender: item })}
+                        key={item}
+                      >
+                        {genderLabels[item]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -551,7 +565,7 @@ export function LiaoningRankingsClient() {
 
           {visibleError ? <div className="wca-state">{visibleError}</div> : null}
 
-          <div className="result-table-wrap">
+          <div className="result-table-wrap local-ranking-desktop-table">
             <table className={`result-table ranking-table local-ranking-results-table ${showGenderRankColumns ? "has-gender-ranks" : ""}`}>
               <thead>
                 <tr>
@@ -641,6 +655,44 @@ export function LiaoningRankingsClient() {
                   : null}
               </tbody>
             </table>
+          </div>
+
+          <div className="local-ranking-mobile-list">
+            {isLoading ? <p className="local-ranking-list-state">加载中...</p> : null}
+            {!isLoading && visibleRows.length === 0 ? (
+              <p className="local-ranking-list-state">{selectedPlayer ? "该选手在当前项目与筛选条件下暂无排名。" : "当前筛选没有辽宁本地排名数据。"}</p>
+            ) : null}
+            {!isLoading && visibleRows.map((row) => (
+              <details className="local-ranking-mobile-row" key={`${scope}-${mode}-${event}-${row.wcaId}`}>
+                <summary aria-label={`${row.name}，第 ${row.rank} 名，成绩 ${row.result}，查看成绩详情`}>
+                  <span className="local-ranking-mobile-rank">{row.rank}</span>
+                  <span className="local-ranking-mobile-name">{row.name}<small>{row.city} · {row.wcaId}</small></span>
+                  <strong className="local-ranking-mobile-score">{row.result}</strong>
+                  <ChevronRight className="local-ranking-mobile-chevron" size={18} aria-hidden="true" />
+                </summary>
+                <div className="local-ranking-mobile-details">
+                  <Link className="table-person-link" href={`/person/${row.wcaId}`}>查看选手档案 →</Link>
+                  <dl>
+                    <div><dt>全国排名</dt><dd>{row.officialRank}</dd></div>
+                    <div><dt>世界排名</dt><dd>{row.worldRank}</dd></div>
+                    {showGenderRankColumns ? <>
+                      <div><dt>{genderRankLabel}{scopeLabels[scope]}</dt><dd>{formatRankCell(row.genderLocalRank)}</dd></div>
+                      <div><dt>{genderRankLabel}全国排名</dt><dd>{formatRankCell(row.genderOfficialRank)}</dd></div>
+                      <div><dt>{genderRankLabel}世界排名</dt><dd>{formatRankCell(row.genderWorldRank)}</dd></div>
+                    </> : null}
+                    <div><dt>性别</dt><dd>{row.gender === "m" ? "男" : row.gender === "f" ? "女" : "-"}</dd></div>
+                    <div className="local-ranking-detail-wide"><dt>赛事</dt><dd>{row.competitionId ? (
+                      <Link className="table-person-link ranking-competition-link" href={`https://www.worldcubeassociation.org/competitions/${row.competitionId}`}>
+                        <WcaFlag country={row.country} iso2={row.countryIso2} />
+                        <span>{getCubingCompetitionNameZhByWcaId(row.competitionId, row.competitionName) || row.competitionName}</span>
+                        <ExternalLink size={14} />
+                      </Link>
+                    ) : "未匹配比赛"}</dd></div>
+                    {showAverageDetailsColumn ? <div className="local-ranking-detail-wide"><dt>平均明细</dt><dd>{row.resultDetails?.length ? row.resultDetails.join(" / ") : "-"}</dd></div> : null}
+                  </dl>
+                </div>
+              </details>
+            ))}
           </div>
 
           <div className="wca-pagination" hidden={Boolean(selectedPlayer)}>

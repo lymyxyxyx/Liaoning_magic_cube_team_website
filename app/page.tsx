@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Award, CalendarDays, Newspaper, Trophy, UsersRound } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { NewsCard } from "@/components/news-card";
 import { ButtonLink, Card, CardHeading } from "@/components/ui";
 import { achievements, competitions, getCompetitionDisplayName } from "@/lib/data";
@@ -60,13 +60,6 @@ export default async function HomePage() {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, RECENT_COMPETITION_COUNT);
 
-  const stats = [
-    { icon: UsersRound, value: homeStats.playerCount, label: "收录 WCA 选手" },
-    { icon: CalendarDays, value: competitions.length, label: "收录赛事" },
-    { icon: Award, value: achievements.length, label: "荣誉档案" },
-    { icon: Newspaper, value: news.length, label: "最新动态" }
-  ];
-
   const [headline, ...restNews] = news;
   const sideNews = restNews.slice(0, 2);
   const listNews = restNews.slice(2, 7);
@@ -104,8 +97,8 @@ export default async function HomePage() {
               <ButtonLink className="home-person-button" href="/person">
                 辽宁选手
               </ButtonLink>
-              <ButtonLink className="home-competition-button" href="/competitions">
-                辽宁选手参赛记录
+              <ButtonLink className="home-competition-button" href="/liaoning-competitions">
+                辽宁选手 WCA 参赛记录
               </ButtonLink>
             </div>
           </div>
@@ -125,19 +118,6 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
-
-      {/* ── 数据总览 ── */}
-      <section className="container section home-stats animate-in-delay" aria-label="数据总览">
-        {stats.map(({ icon: Icon, value, label }) => (
-          <Card className="home-stat" key={label}>
-            <span className="home-stat-label">
-              <Icon size={14} aria-hidden="true" />
-              {label}
-            </span>
-            <strong className="home-stat-value">{value}</strong>
-          </Card>
-        ))}
-      </section>
 
       {/* ── 排名 / 赛事 / 荣誉 三面板 ── */}
       <section className="container section home-panels animate-in-delay-2" aria-label="重点内容">

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { competitions, getCompetitionCategory, getCompetitionDisplayName } from "@/lib/data";
 
@@ -33,15 +34,14 @@ function getExternalPlatformLabel(url: string, fallback?: string) {
 }
 
 export function CompetitionsClient() {
+  const searchParams = useSearchParams();
   const [category, setCategory] = useState("全部");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    const requestedCategory = new URLSearchParams(window.location.search).get("category");
-    if (requestedCategory && categoryIds.has(requestedCategory)) {
-      setCategory(requestedCategory);
-    }
-  }, []);
+    const requestedCategory = searchParams.get("category") || "全部";
+    setCategory(categoryIds.has(requestedCategory) ? requestedCategory : "全部");
+  }, [searchParams]);
 
   const filteredCompetitions = useMemo(() => {
     return competitions
