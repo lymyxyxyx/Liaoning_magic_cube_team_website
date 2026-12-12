@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
       profile: {
         wcaId,
         province: "辽宁",
-        city: "沈阳",
+        city: "",
         visible: true,
         name: person?.name || "",
         country: person?.country_id || "",

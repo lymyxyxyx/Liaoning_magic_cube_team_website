@@ -438,7 +438,7 @@ export function LiaoningRankingsClient() {
                   playerSuggestions.map((player) => (
                     <button type="button" role="option" aria-selected="false" key={player.wcaId} onClick={() => choosePlayer(player)}>
                       <span>{player.name}</span>
-                      <small>{player.wcaId} · {player.city}</small>
+                      <small>{player.wcaId} · {player.city || "城市待确认"}</small>
                     </button>
                   ))
                 ) : (
@@ -614,7 +614,7 @@ export function LiaoningRankingsClient() {
                         <td data-label="成绩" className="score-strong">
                           {row.result}
                         </td>
-                        <td data-label="省市">{row.province} · {row.city}</td>
+                        <td data-label="省市">{row.province} · {row.city || "城市待确认"}</td>
                         <td data-label="全国排名">{row.officialRank}</td>
                         <td data-label="世界排名">{row.worldRank}</td>
                         {showGenderRankColumns ? (
@@ -666,7 +666,7 @@ export function LiaoningRankingsClient() {
               <details className="local-ranking-mobile-row" key={`${scope}-${mode}-${event}-${row.wcaId}`}>
                 <summary aria-label={`${row.name}，第 ${row.rank} 名，成绩 ${row.result}，查看成绩详情`}>
                   <span className="local-ranking-mobile-rank">{row.rank}</span>
-                  <span className="local-ranking-mobile-name">{row.name}<small>{row.city} · {row.wcaId}</small></span>
+                  <span className="local-ranking-mobile-name">{row.name}<small>{row.city || "城市待确认"} · {row.wcaId}</small></span>
                   <strong className="local-ranking-mobile-score">{row.result}</strong>
                   <ChevronRight className="local-ranking-mobile-chevron" size={18} aria-hidden="true" />
                 </summary>

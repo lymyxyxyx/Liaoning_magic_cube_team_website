@@ -101,7 +101,7 @@ function normalizeProfile(profile: Partial<LocalProfile>) {
     localId: validWcaId ? undefined : localId || createLocalProfileId(name, sourceCompetition),
     name: validWcaId ? undefined : name,
     province: String(profile.province || "辽宁").trim() || "辽宁",
-    city: String(profile.city || "沈阳").trim() || "沈阳",
+    city: String(profile.city || "").trim(),
     visible: Boolean(profile.visible),
     sourceCompetition: sourceCompetition || undefined,
     createdAt: typeof profile.createdAt === "string" && profile.createdAt.trim() ? profile.createdAt.trim() : undefined,

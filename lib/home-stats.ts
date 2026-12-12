@@ -86,7 +86,7 @@ export async function getHomeStats(): Promise<HomeStats> {
         UNION ALL
         SELECT name, "wcaId", gender, best, city
         FROM ranked
-        WHERE city_gender_rank = 1
+        WHERE city_gender_rank = 1 AND city <> ''
       `,
       [JSON.stringify(visibleLiaoningProfiles.filter((profile) => profile.wcaId).map((profile) => ({ wca_id: profile.wcaId, city: profile.city })))]
     );

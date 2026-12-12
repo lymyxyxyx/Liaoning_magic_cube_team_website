@@ -34,7 +34,7 @@ export function AdminConsole() {
     wcaId: "",
     name: "",
     province: "辽宁",
-    city: "沈阳",
+    city: "",
     sourceCompetition: ""
   });
   const [localProfilesStatus, setLocalProfilesStatus] = useState("读取中");
@@ -469,6 +469,7 @@ export function AdminConsole() {
                       <td>
                         <input
                           list="liaoning-city-options"
+                          placeholder="待确认"
                           value={profile.city}
                           onChange={(event) => updateLocalProfile(index, { city: event.target.value })}
                         />
@@ -555,6 +556,7 @@ export function AdminConsole() {
             />
             <Field
               label="城市"
+              placeholder="待确认"
               value={localProfile.city}
               onChange={(value) => setLocalProfile({ ...localProfile, city: value })}
               list="liaoning-city-options"

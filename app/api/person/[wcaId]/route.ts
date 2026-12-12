@@ -137,7 +137,7 @@ export async function GET(
       .map((p) => p.wcaId as string);
 
     const cityWcaIds = profiles
-      .filter((p) => p.city === city && p.province === province && p.wcaId)
+      .filter((p) => city && p.city === city && p.province === province && p.wcaId)
       .map((p) => p.wcaId as string);
 
     const [provinceSingleResult, provinceAverageResult, citySingleResult, cityAverageResult] =

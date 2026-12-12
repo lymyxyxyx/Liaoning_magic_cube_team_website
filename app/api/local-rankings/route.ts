@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
   const visibleProfiles = localProfiles.filter((profile) => profile.visible);
   const provinces = Array.from(new Set(visibleProfiles.map((profile) => profile.province)));
   const cities = Array.from(
-    new Set(visibleProfiles.filter((profile) => profile.province === province).map((profile) => profile.city))
+    new Set(visibleProfiles.filter((profile) => profile.province === province && profile.city).map((profile) => profile.city))
   );
   const selectedProfiles = visibleProfiles.filter(
     (profile) =>
