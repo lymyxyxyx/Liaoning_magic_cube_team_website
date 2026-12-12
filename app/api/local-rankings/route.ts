@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import initialCompetitionNames from "@/data/cubing-wca-competition-names.json";
+import initialCompetitionNames from "@/lib/cubing-wca-competition-names.json";
 import { wcaRankingCacheHeaders } from "@/lib/http-cache";
 import { readLocalProfiles } from "@/lib/local-profile-store";
 import { getPostgresPool } from "@/lib/postgres";
