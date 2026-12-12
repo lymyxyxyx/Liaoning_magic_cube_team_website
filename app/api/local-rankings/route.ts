@@ -151,7 +151,7 @@ export async function GET(request: NextRequest) {
     gender === "all"
       ? ""
       : `
-    , gender_country_ranks AS (
+    , gender_country_ranks AS MATERIALIZED (
       SELECT
         gender_rank.person_id,
         gender_person.country_id,
@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
         AND gender_rank.country_rank::int > 0
         AND gender_rank.best::int > 0
     )
-    , gender_world_ranks AS (
+    , gender_world_ranks AS MATERIALIZED (
       SELECT
         gender_rank.person_id,
         (RANK() OVER (ORDER BY gender_rank.best::int))::int AS "genderWorldRank"
@@ -195,7 +195,7 @@ export async function GET(request: NextRequest) {
     LEFT JOIN gender_world_ranks ON gender_world_ranks.person_id = page_ranks."wcaId"
       `;
   const sqlWithCompetition = `
-    WITH page_ranks AS (
+    WITH page_ranks AS MATERIALIZED (
       SELECT
         r.country_rank::int AS "officialRank",
         r.world_rank::int AS "worldRank",
