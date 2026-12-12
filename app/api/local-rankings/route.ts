@@ -353,7 +353,7 @@ export async function GET(request: NextRequest) {
   let competitionNames: Record<string, string> = initialCompetitionNames;
   let competitionNamesUpdatedAt = "";
   try {
-    const dataRoot = process.env.WCA_DATA_ROOT || (process.cwd() === "/app" ? "/app/data" : "/opt/ln-cubing/data");
+    const dataRoot = process.env.WCA_DATA_ROOT || path.join(process.cwd(), "data");
     const filePath = path.join(dataRoot, "cubing-wca-competition-names.json");
     const [content, fileStats] = await Promise.all([readFile(filePath, "utf8"), stat(filePath)]);
     const updatedNames: unknown = JSON.parse(content);
