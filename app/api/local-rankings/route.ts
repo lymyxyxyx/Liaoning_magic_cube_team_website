@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import initialCompetitionNames from "@/lib/cubing-wca-competition-names.json";
 import { wcaRankingCacheHeaders } from "@/lib/http-cache";
@@ -33,6 +33,8 @@ function cleanGender(value: string | null) {
 }
 
 type RawLocalRankingRow = {
+  localRank: number;
+  totalCount: number;
   officialRank: number;
   worldRank: number;
   genderOfficialRank: number | null;
@@ -101,6 +103,7 @@ export async function GET(request: NextRequest) {
         rows: [],
         page,
         pageSize,
+        totalCount: 0,
         hasNextPage: false,
         provinces,
         cities
@@ -199,6 +202,8 @@ export async function GET(request: NextRequest) {
         r.person_id AS "wcaId",
         r.event_id,
         r.best::int AS best,
+        RANK() OVER (ORDER BY r.best::int)::int AS "localRank",
+        COUNT(*) OVER ()::int AS "totalCount",
         p.name AS name,
         p.country_id AS country,
         COALESCE(cn.name, p.country_id) AS "countryName",
@@ -225,6 +230,8 @@ export async function GET(request: NextRequest) {
       page_ranks."countryIso2",
       page_ranks.gender,
       page_ranks.best,
+      page_ranks."localRank",
+      page_ranks."totalCount",
       ${genderRankSelect}
       COALESCE(br.competition_id, '') AS "competitionId",
       COALESCE(c.name, br.competition_id, '') AS "competitionName",
@@ -300,6 +307,8 @@ export async function GET(request: NextRequest) {
       cn.iso2 AS "countryIso2",
       p.gender AS gender,
       r.best::int AS best,
+      RANK() OVER (ORDER BY r.best::int)::int AS "localRank",
+      COUNT(*) OVER ()::int AS "totalCount",
       NULL::int AS "genderOfficialRank",
       NULL::int AS "genderWorldRank",
       '' AS "competitionId",
@@ -342,20 +351,35 @@ export async function GET(request: NextRequest) {
   });
 
   let competitionNames: Record<string, string> = initialCompetitionNames;
+  let competitionNamesUpdatedAt = "";
   try {
     const dataRoot = process.env.WCA_DATA_ROOT || (process.cwd() === "/app" ? "/app/data" : "/opt/ln-cubing/data");
-    const updatedNames: unknown = JSON.parse(await readFile(path.join(dataRoot, "cubing-wca-competition-names.json"), "utf8"));
+    const filePath = path.join(dataRoot, "cubing-wca-competition-names.json");
+    const [content, fileStats] = await Promise.all([readFile(filePath, "utf8"), stat(filePath)]);
+    const updatedNames: unknown = JSON.parse(content);
     if (updatedNames && typeof updatedNames === "object" && !Array.isArray(updatedNames)) {
       competitionNames = { ...initialCompetitionNames, ...updatedNames };
+      competitionNamesUpdatedAt = fileStats.mtime.toISOString();
     }
   } catch {
     // Use the bundled names until a synchronized file is available.
   }
 
-  const rows = rawRows.slice(0, pageSize).map((row, index) => {
+  let profilesUpdatedAt = "";
+  try {
+    const result = await getPostgresPool().query<{ updated_at: Date }>(
+      "SELECT updated_at FROM app_documents WHERE key = $1",
+      ["local-profiles"]
+    );
+    profilesUpdatedAt = result.rows[0]?.updated_at?.toISOString() || "";
+  } catch {
+    // City attribution can still be read from the local profile fallback.
+  }
+
+  const rows = rawRows.slice(0, pageSize).map((row) => {
     const profile = localInfo.get(row.wcaId);
     const previous = previousRanks.get(row.wcaId);
-    const rank = offset + index + 1;
+    const rank = row.localRank;
     return {
       ...row,
       rank,
@@ -388,7 +412,10 @@ export async function GET(request: NextRequest) {
       rows,
       page,
       pageSize,
+      totalCount: rawRows[0]?.totalCount ?? 0,
       hasNextPage: rawRows.length > pageSize,
+      profilesUpdatedAt,
+      competitionNamesUpdatedAt,
       provinces,
       cities
     },
@@ -462,9 +489,12 @@ async function readPreviousLocalRanks({
     );
     result.rows
       .sort((a, b) => a.best - b.best || a.worldRank - b.worldRank || a.personId.localeCompare(b.personId))
-      .forEach((row, index) => {
+      .forEach((row, index, sorted) => {
+        const localRank = index > 0 && sorted[index - 1].best === row.best
+          ? previousRanks.get(sorted[index - 1].personId)?.localRank ?? index + 1
+          : index + 1;
         previousRanks.set(row.personId, {
-          localRank: index + 1,
+          localRank,
           officialRank: row.countryRank,
           worldRank: row.worldRank
         });

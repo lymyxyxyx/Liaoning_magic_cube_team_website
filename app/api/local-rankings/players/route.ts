@@ -21,9 +21,9 @@ export async function GET(request: NextRequest) {
       (scope === "province" || profile.city === city)
   );
   const enriched = await enrichLocalProfiles(matchingProfiles);
-  const players = enriched
-    .filter((profile) => `${profile.name} ${profile.wcaId}`.toLocaleLowerCase().includes(query))
-    .slice(0, 8)
+  const matches = enriched
+    .filter((profile) => `${profile.name} ${profile.wcaId}`.toLocaleLowerCase().includes(query));
+  const players = matches.slice(0, 8)
     .map((profile) => ({
       wcaId: profile.wcaId as string,
       name: profile.name,
@@ -31,5 +31,5 @@ export async function GET(request: NextRequest) {
       city: profile.city
     }));
 
-  return NextResponse.json({ players });
+  return NextResponse.json({ players, hasMore: matches.length > players.length });
 }

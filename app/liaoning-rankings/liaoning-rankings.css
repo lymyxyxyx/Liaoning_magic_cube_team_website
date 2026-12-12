@@ -42,6 +42,31 @@
   margin-bottom: 10px;
 }
 
+.ranking-player-suggestions [aria-selected="true"] {
+  background: var(--soft);
+}
+
+.local-ranking-data-info {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.local-ranking-data-info summary {
+  cursor: pointer;
+  color: var(--blue-deep);
+}
+
+.local-ranking-data-info p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.local-ranking-pagination {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
 .local-ranking-filter-card .local-ranking-primary-filters .ranking-field:last-child .ranking-toggle,
 .local-ranking-filter-card .local-ranking-extra-filters .ranking-field:first-child .ranking-toggle {
   grid-template-columns: repeat(2, minmax(0, 1fr));

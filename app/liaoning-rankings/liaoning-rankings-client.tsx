@@ -48,9 +48,12 @@ type LocalRankingsResponse = {
   rows: LocalRankingRow[];
   page: number;
   pageSize: number;
+  totalCount?: number;
   hasNextPage: boolean;
   provinces: string[];
   cities: string[];
+  profilesUpdatedAt?: string;
+  competitionNamesUpdatedAt?: string;
 };
 
 type RankingPlayer = {
@@ -218,6 +221,9 @@ export function LiaoningRankingsClient() {
   const [error, setError] = useState("");
   const [playerQuery, setPlayerQuery] = useState("");
   const [playerSuggestions, setPlayerSuggestions] = useState<RankingPlayer[]>([]);
+  const [playerSuggestionsHaveMore, setPlayerSuggestionsHaveMore] = useState(false);
+  const [playerSearchStatus, setPlayerSearchStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [selectedPlayer, setSelectedPlayer] = useState<RankingPlayer | null>(null);
   const [isPlayerSearchOpen, setIsPlayerSearchOpen] = useState(false);
   const playerSearchRef = useRef<HTMLDivElement>(null);
@@ -251,20 +257,30 @@ export function LiaoningRankingsClient() {
   useEffect(() => {
     if (selectedPlayer || !playerQuery.trim()) {
       setPlayerSuggestions([]);
+      setPlayerSuggestionsHaveMore(false);
+      setPlayerSearchStatus("idle");
       return;
     }
 
     const controller = new AbortController();
+    setPlayerSearchStatus("loading");
+    setActiveSuggestion(-1);
     const timer = window.setTimeout(() => {
       const params = new URLSearchParams({ q: playerQuery, province, city, scope });
       fetch(`/api/local-rankings/players?${params}`, { signal: controller.signal })
         .then((response) => (response.ok ? response.json() : Promise.reject(new Error("players"))))
-        .then((payload: { players?: RankingPlayer[] }) => {
+        .then((payload: { players?: RankingPlayer[]; hasMore?: boolean }) => {
           setPlayerSuggestions(payload.players || []);
+          setPlayerSuggestionsHaveMore(Boolean(payload.hasMore));
+          setPlayerSearchStatus("idle");
           setIsPlayerSearchOpen(true);
         })
         .catch((requestError) => {
-          if (requestError.name !== "AbortError") setPlayerSuggestions([]);
+          if (requestError.name !== "AbortError") {
+            setPlayerSuggestions([]);
+            setPlayerSuggestionsHaveMore(false);
+            setPlayerSearchStatus("error");
+          }
         });
     }, 180);
 
@@ -364,6 +380,7 @@ export function LiaoningRankingsClient() {
   const baseColumnCount = showGenderRankColumns ? 11 : 8;
   const totalColumnCount = baseColumnCount + (showAverageDetailsColumn ? 1 : 0);
   const visibleError = isUsingMockRows ? "" : error;
+  const totalPages = rankings?.totalCount === undefined ? undefined : Math.ceil(rankings.totalCount / rankings.pageSize);
 
   function updateFilter(next: Partial<{ event: string; province: string; city: string; scope: Scope; mode: RankingMode; gender: Gender }>) {
     if (next.event) setEvent(next.event);
@@ -391,6 +408,18 @@ export function LiaoningRankingsClient() {
     setPage(1);
   }
 
+  const pagination = !selectedPlayer ? (
+    <nav className="wca-pagination local-ranking-pagination" aria-label="榜单分页">
+      <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={isLoading || page === 1}>
+        <ChevronLeft size={18} />上一页
+      </button>
+      <span>第 {page} 页{totalPages ? ` / 共 ${totalPages} 页` : ""}{rankings?.totalCount !== undefined ? ` · ${rankings.totalCount} 人` : ""}</span>
+      <button type="button" onClick={() => setPage((value) => value + 1)} disabled={isLoading || !rankings?.hasNextPage}>
+        下一页<ChevronRight size={18} />
+      </button>
+    </nav>
+  ) : null;
+
   return (
     <>
       <PageHero className="ranking-page-hero local-ranking-page-hero" label="本地省市归属" title={`${areaLabel} ${eventName}排名`}>
@@ -412,13 +441,24 @@ export function LiaoningRankingsClient() {
                 onChange={(changeEvent) => {
                   setPlayerQuery(changeEvent.target.value);
                   setSelectedPlayer(null);
+                  setPlayerSuggestions([]);
+                  setPlayerSuggestionsHaveMore(false);
+                  setActiveSuggestion(-1);
                   setIsPlayerSearchOpen(true);
                 }}
                 onFocus={() => setIsPlayerSearchOpen(true)}
                 onKeyDown={(keyboardEvent) => {
-                  if (keyboardEvent.key === "Enter" && playerSuggestions[0]) {
+                  if (keyboardEvent.key === "ArrowDown" && playerSearchStatus === "idle" && playerSuggestions.length) {
                     keyboardEvent.preventDefault();
-                    choosePlayer(playerSuggestions[0]);
+                    setActiveSuggestion((current) => Math.min(current + 1, playerSuggestions.length - 1));
+                  }
+                  if (keyboardEvent.key === "ArrowUp" && playerSearchStatus === "idle" && playerSuggestions.length) {
+                    keyboardEvent.preventDefault();
+                    setActiveSuggestion((current) => Math.max(current - 1, 0));
+                  }
+                  if (keyboardEvent.key === "Enter" && playerSearchStatus === "idle" && playerSuggestions.length) {
+                    keyboardEvent.preventDefault();
+                    choosePlayer(playerSuggestions[Math.max(activeSuggestion, 0)]);
                   }
                   if (keyboardEvent.key === "Escape") setIsPlayerSearchOpen(false);
                 }}
@@ -426,6 +466,7 @@ export function LiaoningRankingsClient() {
                 aria-autocomplete="list"
                 aria-controls="liaoning-ranking-player-options"
                 aria-expanded={isPlayerSearchOpen && Boolean(playerQuery.trim())}
+                aria-activedescendant={activeSuggestion >= 0 ? `ranking-player-option-${activeSuggestion}` : undefined}
               />
               {playerQuery ? (
                 <button type="button" onClick={clearPlayer} aria-label="清空选手检索">
@@ -435,9 +476,13 @@ export function LiaoningRankingsClient() {
             </div>
             {isPlayerSearchOpen && playerQuery.trim() && !selectedPlayer ? (
               <div className="ranking-player-suggestions" id="liaoning-ranking-player-options" role="listbox">
-                {playerSuggestions.length ? (
-                  playerSuggestions.map((player) => (
-                    <button type="button" role="option" aria-selected="false" key={player.wcaId} onClick={() => choosePlayer(player)}>
+                {playerSearchStatus === "loading" ? (
+                  <div className="ranking-player-search-empty" role="status">正在查找选手…</div>
+                ) : playerSearchStatus === "error" ? (
+                  <div className="ranking-player-search-empty" role="status">查询失败，请稍后重试。</div>
+                ) : playerSuggestions.length ? (
+                  playerSuggestions.map((player, index) => (
+                    <button type="button" role="option" id={`ranking-player-option-${index}`} aria-selected={activeSuggestion === index} key={player.wcaId} onClick={() => choosePlayer(player)}>
                       <span>{player.name}</span>
                       <small>{player.wcaId} · {player.city || "城市待确认"}</small>
                     </button>
@@ -445,6 +490,7 @@ export function LiaoningRankingsClient() {
                 ) : (
                   <div className="ranking-player-search-empty">未找到匹配选手</div>
                 )}
+                {playerSearchStatus === "idle" && playerSuggestionsHaveMore ? <div className="ranking-player-search-empty">结果较多，请继续输入姓名或 WCA ID。</div> : null}
               </div>
             ) : null}
           </div>
@@ -566,6 +612,13 @@ export function LiaoningRankingsClient() {
 
           {visibleError ? <div className="wca-state">{visibleError}</div> : null}
 
+          <details className="local-ranking-data-info">
+            <summary>数据来源与更新时间</summary>
+            <p>成绩与全国、世界排名来自 WCA{updateDateLabel ? `，数据日期 ${updateDateLabel}` : ""}。省市归属由本站选手库维护{rankings?.profilesUpdatedAt ? `，更新于 ${formatWcaExportDate(rankings.profilesUpdatedAt)}` : ""}。</p>
+            <p>中文赛事名来自粗饼{rankings?.competitionNamesUpdatedAt ? `，同步于 ${formatWcaExportDate(rankings.competitionNamesUpdatedAt)}` : ""}；相同成绩并列，后续名次按人数顺延。</p>
+          </details>
+          {pagination}
+
           <div className="result-table-wrap local-ranking-desktop-table">
             <table className={`result-table ranking-table local-ranking-results-table ${showGenderRankColumns ? "has-gender-ranks" : ""}`}>
               <thead>
@@ -658,17 +711,7 @@ export function LiaoningRankingsClient() {
             </table>
           </div>
 
-          <div className="wca-pagination" hidden={Boolean(selectedPlayer)}>
-            <button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page === 1}>
-              <ChevronLeft size={18} />
-              上一页
-            </button>
-            <span>第 {page} 页</span>
-            <button type="button" onClick={() => setPage((value) => value + 1)} disabled={!rankings?.hasNextPage}>
-              下一页
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          {pagination}
         </section>
       </section>
     </>
