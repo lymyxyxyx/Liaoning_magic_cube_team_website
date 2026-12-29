@@ -92,7 +92,7 @@ main {
 
 .footer-inner {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) auto;
   gap: 24px;
   align-items: center;
   padding: 20px clamp(18px, 5vw, 64px);
@@ -115,6 +115,7 @@ main {
 }
 
 .footer-nav {
+  min-width: 0;
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
@@ -129,6 +130,12 @@ main {
 
 .footer-nav a:hover {
   color: var(--blue);
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .footer-meta a {

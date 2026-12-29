@@ -37,6 +37,7 @@ const sections = [
     title: "其他赛事与活动",
     description: "查看辽宁线上周赛、辽宁省赛和沈阳市赛。",
     links: [
+      { href: "/events/shenyang-34", label: "沈阳第34届公开赛 · 团体组队" },
       { href: "/weekly", label: "辽宁线上周赛" },
       { href: "/competitions?category=liaoning-province-open", label: "辽宁省赛" },
       { href: "/competitions?category=shenyang-city-open", label: "沈阳市赛" },
