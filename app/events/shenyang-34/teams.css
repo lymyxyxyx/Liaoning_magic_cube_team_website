@@ -116,6 +116,18 @@
   overflow: auto;
   margin-top: 14px;
 }
+.sy34 .add-player {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.sy34 .add-player select {
+  width: auto;
+  padding-inline: 4px;
+}
+.sy34 .add-player button.primary {
+  padding-inline: 9px;
+}
 .sy34 .person {
   padding: 9px 0;
   border-top: 1px solid var(--line);
@@ -174,9 +186,46 @@
   line-height: 1.8;
 }
 .sy34 article {
+  scroll-margin-top: 90px;
   margin-top: 20px;
   border-top: 2px solid var(--line);
   padding-top: 12px;
+}
+.sy34 .standings {
+  margin-bottom: 22px;
+}
+.sy34 .standings button {
+  color: var(--accent);
+  font-size: 13px;
+  border-color: var(--line);
+  padding: 6px 10px;
+}
+.sy34 .standings table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sy34 .standings :is(th, td) {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sy34 .standings th {
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.sy34 .standings :is(th, td):first-child {
+  width: 4em;
+  text-align: center;
+}
+.sy34 .standings :is(th, td):last-child {
+  white-space: nowrap;
+  text-align: right;
+}
+.sy34 .standings [data-podium="true"] :is(td:first-child, td:last-child) {
+  color: var(--accent);
+  font-weight: 700;
 }
 .sy34 article h2 {
   margin: 0 auto 0 0;
@@ -197,7 +246,7 @@
 }
 .sy34 .slots {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(100px, 1.2fr);
   border: 1px solid var(--line);
 }
 .sy34 .slot {
@@ -206,6 +255,25 @@
 }
 .sy34 .slot + .slot {
   border-left: 1px solid var(--line);
+}
+.sy34 .team-score {
+  min-width: 0;
+  text-align: center;
+  border-left: 1px solid var(--line);
+}
+.sy34 .team-score form {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+.sy34 .team-score input {
+  width: 100%;
+  padding: 5px;
+}
+.sy34 .team-score > span {
+  display: block;
+  padding: 10px 4px;
+  overflow-wrap: anywhere;
 }
 .sy34 .slot small {
   display: block;
@@ -289,6 +357,19 @@
   .sy34 .slot + .slot {
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+  .sy34 .team-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sy34 .team-score .assignment {
+    min-height: 40px;
+  }
+  .sy34 .team-score form {
+    width: min(220px, 65%);
   }
   .sy34 .slot small {
     width: 75px;

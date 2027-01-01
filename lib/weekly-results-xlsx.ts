@@ -61,7 +61,7 @@ export function createWeeklyResultsExport(meet: WeeklyResultTemplateMeet, rows: 
   ]);
 }
 
-function createWorkbook(sheets: Array<{ name: string; rows: readonly (readonly string[])[] }>) {
+export function createWorkbook(sheets: Array<{ name: string; rows: readonly (readonly string[])[] }>) {
   const sheetOverrides = sheets.map((_, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
   const sheetNodes = sheets.map((sheet, index) => `<sheet name="${escapeXml(sheet.name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("");
   const relationships = sheets.map((_, index) => `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join("");

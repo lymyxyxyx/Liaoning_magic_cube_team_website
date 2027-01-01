@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { getPublicWriteRateLimit } from "@/lib/public-write-rate-limit";
-import { groups, events, type Board } from "../model";
+import { formatResult, parseResultInput } from "@/lib/weekly-result-utils";
+import { createWorkbook } from "@/lib/weekly-results-xlsx";
+import { groups, events, standings, type Board } from "../model";
 
 const cookieName = "sy34_editor";
 const secret = process.env.SHENYANG34_SECRET || process.env.AUTH_SECRET;
@@ -101,6 +103,7 @@ export async function POST(req: NextRequest) {
   const user = editor(req) ? "editor" : "public";
   // One local Next process. Keep the read/check/rename synchronous to serialize edits.
   const board = read();
+  Object.assign(roster, board.customRoster ?? {});
   // Older teams used the slot index as the event.
   for (const t of board.teams)
     t.assignments ??= t.slots.map((id, index) => (id ? events[index] : ""));
@@ -118,8 +121,40 @@ export async function POST(req: NextRequest) {
       },
       409,
     );
+  if (b.action === "export") {
+    const sheets = groups.map((group) => ({
+      name: group + "组",
+      rows: [
+        ["名次", "队名", "总成绩", "队长", ...events, "未分配项目的队员"],
+        ...standings(board.teams.filter((t) => t.group === group))
+          .filter((row) => !row.test)
+          .map(({ team, rank, score }) => [
+            rank?.toString() ?? "—", team.name, score,
+            roster[team.captain ?? ""] ?? "",
+            ...events.map((event) => roster[team.slots[team.assignments.indexOf(event)]] ?? ""),
+            team.slots.filter((id, i) => id && !team.assignments[i]).map((id) => roster[id]).join("、"),
+          ]),
+      ],
+    }));
+    return new NextResponse(new Uint8Array(createWorkbook(sheets)), {
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
   const team = board.teams.find((t) => t.id === b.team);
-  if (
+  if (b.action === "addPlayer") {
+    const name = typeof b.name === "string" ? b.name.trim() : "";
+    if (!name || name.length > 30 || !["男", "女", "未知"].includes(b.gender))
+      return error("请输入不超过 30 字的姓名并选择性别");
+    const id = "C" + randomUUID();
+    board.customRoster ??= {};
+    board.customRoster[id] = name;
+    board.genders ??= {};
+    board.genders[id] = b.gender;
+    roster[id] = name;
+  } else if (
     b.action === "gender" &&
     valid(b.id) &&
     ["男", "女", "未知"].includes(b.gender)
@@ -184,6 +219,16 @@ export async function POST(req: NextRequest) {
     });
   } else if (team && b.action === "delete") {
     board.teams = board.teams.filter((t) => t !== team);
+  } else if (team && b.action === "totalScore") {
+    if (typeof b.score !== "string" || b.score.trim().length > 20)
+      return error("成绩不能超过 20 个字符");
+    try {
+      const result = b.score.trim() ? parseResultInput(b.score) : null;
+      if (result === 0) return error("总成绩必须大于 0");
+      team.totalScore = result === null ? "" : formatResult(result);
+    } catch {
+      return error("请输入有效成绩，例如 1:23.45、83.45、DNF 或 DNS");
+    }
   } else if (team && b.action === "assign") {
     const index = team.slots.indexOf(b.id);
     if (!valid(b.id) || index < 0) return error("请先将选手加入本队");

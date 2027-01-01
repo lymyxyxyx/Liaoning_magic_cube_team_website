@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { events, groups, type View } from "./model";
-import { GripVertical, Plus, RefreshCw, X } from "lucide-react";
+import { events, groups, standings, type View } from "./model";
+import { Download, GripVertical, Plus, RefreshCw, X } from "lucide-react";
 
 async function request(action: string, body: object = {}) {
   const res = await fetch("/events/shenyang-34/api", {
@@ -9,6 +9,14 @@ async function request(action: string, body: object = {}) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, ...body }),
   });
+  if (action === "export" && res.ok) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await res.blob());
+    link.download = "沈阳第34届魔方公开赛-团体成绩.xlsx";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    return { status: res.status, data: { ok: true } };
+  }
   return { status: res.status, data: await res.json() };
 }
 export default function Lobby() {
@@ -39,6 +47,8 @@ export default function Lobby() {
   const [showLogin, setShowLogin] = useState(false);
   const [password, setPassword] = useState("");
   const [name, title] = useState("");
+  const [playerName, setPlayerName] = useState("");
+  const [playerGender, setPlayerGender] = useState("未知");
   useEffect(() => {
     request("read")
       .then(({ data, status }) => {
@@ -77,6 +87,10 @@ export default function Lobby() {
       else if (action === "poolScores")
         setSavedScore(String((body as { id: string }).id));
       else if (action === "create") title("");
+      else if (action === "addPlayer") {
+        setPlayerName("");
+        setPlayerGender("未知");
+      }
       else if (
         [
           "assign",
@@ -107,6 +121,7 @@ export default function Lobby() {
   const canEdit = board.user === "editor";
 
   const current = teams.filter((t) => t.group === group);
+  const results = standings(current);
   const joined = (id: string) => teams.filter((t) => t.slots.includes(id));
   const ids = Object.keys(roster).filter((id) =>
     (id + roster[id]).includes(search.trim()),
@@ -186,7 +201,7 @@ export default function Lobby() {
             {g}组 <small>{teams.filter((t) => t.group === g).length}</small>
           </button>
         ))}
-        <span>{canEdit ? "编辑中，修改自动保存" : "输入密码后可编辑"}</span>
+        <span>{canEdit ? "编辑中，成绩需点击保存" : "输入密码后可编辑"}</span>
       </div>
       {msg && (
         <div className="notice" role="alert">
@@ -211,6 +226,28 @@ export default function Lobby() {
               onChange={(e) => find(e.target.value)}
             />
           </div>
+          {canEdit && (
+            <form
+              className="add-player"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run("addPlayer", { name: playerName, gender: playerGender });
+              }}
+            >
+              <input
+                aria-label="新增选手姓名"
+                placeholder="添加未报名选手"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                maxLength={30}
+                required
+              />
+              <select aria-label="新增选手性别" value={playerGender} onChange={(e) => setPlayerGender(e.target.value)}>
+                <option>未知</option><option>男</option><option>女</option>
+              </select>
+              <button className="primary" disabled={busy}>添加</button>
+            </form>
+          )}
           <div className="people">
             {ids.map((id) => (
               <div
@@ -233,7 +270,7 @@ export default function Lobby() {
                     }}
                   >
                     <GripVertical size={15} />
-                    <small>#{id}</small> {roster[id]}
+                    <small>{id.startsWith("C") ? "自行添加" : "#" + id}</small> {roster[id]}
                   </button>
                   <label className="gender-select">
                     （
@@ -263,6 +300,34 @@ export default function Lobby() {
           </div>
         </aside>
         <div className="squads">
+          <section className="standings" aria-label={group + "组排名"}>
+            <h2>
+              {group}组排名
+              {canEdit && (
+                <button disabled={busy} onClick={() => run("export")}>
+                  <Download size={15} /> 导出三组成绩
+                </button>
+              )}
+            </h2>
+            {results.length ? (
+              <table>
+                <thead>
+                  <tr><th>名次</th><th>队名</th><th>队长</th><th>总成绩</th></tr>
+                </thead>
+                <tbody>
+                  {results.map(({ team, score, rank, test }) => (
+                    <tr key={team.id} data-podium={rank !== null && rank <= 3}>
+                      <td>{test ? "测试" : rank ?? "—"}</td>
+                      <td><a href={"#team-" + team.id}>{team.name}</a></td>
+                      <td>{roster[team.captain ?? ""] || "—"}</td>
+                      <td>{score}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <p>本组暂无队伍</p>}
+            <p>按已保存成绩排名，同分并列。含测试号的队伍不排名、不导出。</p>
+          </section>
           <section
             className="match-pool"
             aria-label={group + "组配对池"}
@@ -447,7 +512,7 @@ export default function Lobby() {
             </div>
           )}
           {current.map((t) => (
-            <article key={t.id}>
+            <article key={t.id} id={"team-" + t.id}>
               <div className="row">
                 <h2>{t.name}</h2>
                 <b>{t.slots.filter(Boolean).length} / 5</b>
@@ -696,6 +761,32 @@ export default function Lobby() {
                     </div>
                   );
                 })}
+                <div className="team-score">
+                  <div className="assignment">总成绩</div>
+                  {canEdit ? (
+                    <form
+                      key={t.totalScore ?? ""}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const score = new FormData(e.currentTarget).get("score");
+                        run("totalScore", { team: t.id, score });
+                      }}
+                    >
+                      <input
+                        name="score"
+                        aria-label={t.name + "总成绩"}
+                        placeholder="1:23.45 / DNF"
+                        title="输入秒数、分:秒，或 DNF、DNS；留空可清除"
+                        defaultValue={t.totalScore ?? ""}
+                        maxLength={20}
+                        disabled={busy}
+                      />
+                      <button type="submit" disabled={busy}>保存</button>
+                    </form>
+                  ) : (
+                    <span>{t.totalScore || "未录入"}</span>
+                  )}
+                </div>
               </div>
             </article>
           ))}

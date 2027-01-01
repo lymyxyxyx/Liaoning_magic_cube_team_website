@@ -65,7 +65,7 @@ export function parseResultInput(input: string): ResultValue {
 function normalizeResultInput(input: string) {
   const original = input.trim().toUpperCase().replace(/，/g, ".");
   if (original === "弃权" || original === "未完成") return "DNF";
-  if (original === "未参赛" || original === "缺席") return "DNS";
+  if (original === "DNS" || original === "未参赛" || original === "缺席") return "DNS";
   // Common chat-style inputs: 12秒34, 12.34秒, 1分02秒34.
   const chineseTime = original.match(/^(?:(\d+)分)?(\d+)(?:秒|S)(\d{1,2})?$/);
   if (chineseTime) {
