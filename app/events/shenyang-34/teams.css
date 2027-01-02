@@ -285,6 +285,12 @@
   justify-content: center;
   gap: 0;
 }
+.sy34 .member-number {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
 .sy34 .slot button {
   min-height: 40px;
   white-space: normal;

@@ -728,6 +728,7 @@ export default function Lobby() {
                               }
                             }}
                           >
+                            {!id.startsWith("C") && <span className="member-number">#{id}</span>}
                             {roster[id]}
                           </button>
                           {canEdit && (
